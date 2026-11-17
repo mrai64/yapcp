@@ -3,7 +3,7 @@ title: 'Feature: Modifica inserimento Circuit Id'
 ---
 
 > **Branch:** `feat/0004-contest-review`  
-> **Stato:** In Corso  
+> **Stato:** Chiuso  
 > **priorità:** B  
 > **id assegnato:** 2025-09-28.03  
 > **Titolo e urgenza:** (B) feat: Organization / Contest Design / Contest - Change circuit_id input  
