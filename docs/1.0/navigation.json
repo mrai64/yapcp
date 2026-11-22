@@ -91,6 +91,10 @@
                     "label": "New Contest: Name Info..."
                 },
                 {
+                    "href": "#",
+                    "label": "✍️ Circuit: one for all..."
+                },
+                {
                     "page": "contest_design/patronages/listed",
                     "label": "Patronages"
                 },
