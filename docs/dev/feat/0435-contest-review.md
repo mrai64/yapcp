@@ -2,6 +2,8 @@
 title: 'Feature: Contest Design: Circuit Add'
 ---
 
+# Feature: Contest Design: Circuit Add
+
 > **Branch:** `feat/0435-contest-review`  
 > **Stato:** Chiuso  
 > **priorità:** A  
