@@ -37,6 +37,7 @@ new class () extends Component {
     public function daysFromToday()
     {
         if (!$this->day1Opening) return 0;
+
         return CarbonImmutable::today()
             ->diffInDays(CarbonImmutable::parse($this->day1Opening), false);
     }
@@ -45,6 +46,7 @@ new class () extends Component {
     public function daysBetween($start, $end)
     {
         if (!$start || !$end) return 0;
+
         return CarbonImmutable::parse($start)
             ->diffInDays(CarbonImmutable::parse($end));
     }
