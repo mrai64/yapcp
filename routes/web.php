@@ -249,9 +249,26 @@ Volt::route('/organization/design/contest-jury/modify/{contest_jury}', 'organiza
 Volt::route('/organization/design/contest-jury/remove/{contest_jury}', 'organization.design.contest-jury.remove')
     ->middleware(['auth', 'verified'])
     ->name('organization.design.contest-jury.remove');
+// ContestJury design for Circuit
 Volt::route('/organization/design/circuit-jury/listed/{contest}', 'organization.design.circuit-jury.listed')
     ->middleware(['auth', 'verified'])
     ->name('organization.design.circuit-jury.listed');
+// contest_section parm is facultative
+Volt::route('/organization/design/circuit-jury/add1/{contest}/{contest_section?}', 'organization.design.circuit-jury.add1')
+    ->middleware(['auth', 'verified'])
+    ->name('organization.design.circuit-jury.add1');
+Volt::route('/organization/design/circuit-jury/add2/{contest}/{contest_section?}', 'organization.design.circuit-jury.add2')
+    ->middleware(['auth', 'verified'])
+    ->name('organization.design.circuit-jury.add2');
+Volt::route('/organization/design/circuit-jury/add3/{contest}/{contest_section?}', 'organization.design.circuit-jury.add3')
+    ->middleware(['auth', 'verified'])
+    ->name('organization.design.circuit-jury.add3');
+Volt::route('/organization/design/circuit-jury/modify/{contest_jury}', 'organization.design.circuit-jury.modify')
+    ->middleware(['auth', 'verified'])
+    ->name('organization.design.circuit-jury.modify');
+Volt::route('/organization/design/circuit-jury/remove/{contest_jury}', 'organization.design.circuit-jury.remove')
+    ->middleware(['auth', 'verified'])
+    ->name('organization.design.circuit-jury.remove');
 
 // ContestAwards design
 Volt::route('/organization/design/contest-award/listed/{contest}', 'organization.design.contest-award.listed')
