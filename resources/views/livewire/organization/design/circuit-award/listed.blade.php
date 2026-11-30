@@ -8,6 +8,14 @@
 use App\Models\Contest;
 use App\Models\ContestAward;
 use App\Models\Organization;
+/**
+ * Organization Contest Design / list of Circuit awards
+ *
+ */
+
+use App\Models\Contest;
+use App\Models\ContestAward;
+use App\Models\Organization;
 use Livewire\Volt\Component;
 
 new class () extends Component {
@@ -79,26 +87,26 @@ new class () extends Component {
                 @if (!$contestAwardsSet)
                 <!-- An empty set -->
                 <h3>
-                    {{ __('Add first Award to your Circuit (Best Author?)') }}
+                    {{ __('Add first Award to your Circuit') }}
                 </h3>
                 <x-yapcp.inline-link 
                     txt="Add Award"
                     url="{{ route('organization.design.circuit-award.add', ['contest' => $contest]) }}" />
+
                 @else
                 <!-- Not empty set -->
                 <x-yapcp.inline-link 
                     txt="Add Another Award"
                     url="{{ route('organization.design.circuit-award.add', ['contest' => $contest]) }}" />
-
-                @foreach ($contestAwardsSet as $section => $prizeSet)
+                
                 <div class="my-4 border">
                     <div class="fyk text-2xl mb-4">
                         {{ __("Circuit Awards") }}
                     </div>
                     <ul>
-                    @foreach ($prizeSet as $contestAward)
+                    @foreach ($contestAwardsSet as $contestAward)
                         <li class="font-mono my-2 px-4 py-2">
-                            {{ $contestAward['is_award'] ? '🏆' : '📜' }}
+                            {{ ($contestAward['is_award'] == 'true') ? '🏆' : '📜' }}
                             {{ $contestAward['award_code'] }} 
                             {{ $contestAward['award_name'] }}<br />
                             <x-yapcp.inline-link
@@ -111,7 +119,6 @@ new class () extends Component {
                     @endforeach
                     </ul>
                 </div>
-                @endforeach
 
                 <hr class="my-4" />
 

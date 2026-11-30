@@ -74,7 +74,7 @@ new class () extends Component {
         );
 
         return redirect()
-            ->route('organization.design.circuit-award.listed', ['contest' => $this->contest])
+            ->route('organization.design.circuit-award.listed', ['contest' => $this->contest ])
             ->with('success', __('Award Modified'));
     }
 }; ?>

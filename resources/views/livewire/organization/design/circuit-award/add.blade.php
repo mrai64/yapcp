@@ -110,7 +110,7 @@ new class extends Component {
             {{ __('Add Circuit Award or other Prize') }}
         </h2>
         <hr class="mb-4" />
-        <x-yapcp.organization.design.circuit-nav :contest="$contest" active="awards" />
+        <x-yapcp.organization.design.circuit-nav :circuit="$contest" active="awards" />
         <hr class="mb-2" />
         <livewire:organization.design.circuit-award.award-nav :contest="$contest" />
         <hr class="mb-2" />
