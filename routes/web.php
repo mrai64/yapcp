@@ -285,9 +285,20 @@ Volt::route('/organization/design/contest-award/modify/{contest_award}', 'organi
 Volt::route('/organization/design/contest-award/remove/{contest_award}', 'organization.design.contest-award.remove')
     ->middleware(['auth', 'verified'])
     ->name('organization.design.contest-award.remove');
+// ContestAwards design for Circuit
 Volt::route('/organization/design/circuit-award/listed/{contest}', 'organization.design.circuit-award.listed')
     ->middleware(['auth', 'verified'])
     ->name('organization.design.circuit-award.listed');
+// At now, no section for circuit awards, but theoretically admissible
+Volt::route('/organization/design/contest-award/add/{contest}', 'organization.design.circuit-award.add')
+    ->middleware(['auth', 'verified'])
+    ->name('organization.design.circuit-award.add');
+Volt::route('/organization/design/circuit-award/modify/{contest_award}', 'organization.design.circuit-award.modify')
+    ->middleware(['auth', 'verified'])
+    ->name('organization.design.circuit-award.modify');
+Volt::route('/organization/design/circuit-award/remove/{contest_award}', 'organization.design.circuit-award.remove')
+    ->middleware(['auth', 'verified'])
+    ->name('organization.design.circuit-award.remove');
 
 // ContestParticipant manage
 // list of contest participants for manage fee_payment

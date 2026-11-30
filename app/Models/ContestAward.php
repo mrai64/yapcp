@@ -30,7 +30,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 /**
- * @property string $id real pk is contest_id + award_code
+ * @property string $id real pk si contest_id + award_code
  * @property string $contest_id fk: contests.id contest_sections.contest_id
  * @property string|null $section_id fk: contest_sections.id
  * @property string|null $section_code from: section.id->code | null for contest/circuit
@@ -84,7 +84,7 @@ final class ContestAward extends Model
     protected $fillable = [
         // id             pk uuid
         'contest_id', //  fk contests.id
-        'section_id', //  fk contest_sections.id
+        'section_id', //  null|fk contest_sections.id
         'section_code', //   contest_sections.code w/section_id
         'award_code', //     unique in contest sortable code first - major, last - minor
         'award_name', //     text
