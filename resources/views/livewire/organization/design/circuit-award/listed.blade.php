@@ -8,6 +8,14 @@
 use App\Models\Contest;
 use App\Models\ContestAward;
 use App\Models\Organization;
+/**
+ * Organization Contest Design / list of Circuit awards
+ *
+ */
+
+use App\Models\Contest;
+use App\Models\ContestAward;
+use App\Models\Organization;
 use Livewire\Volt\Component;
 
 new class () extends Component {
