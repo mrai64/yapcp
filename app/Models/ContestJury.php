@@ -3,17 +3,12 @@
 /**
  * Contest Jury is - for every section
  * the list of juror
- *
- * related to Contest
- * related to ContestSection
- * related to UserContact
- *
- * 2025-10-28 add is_juror
- * 2026-01-17 PSR-12
+ * And in Circuit without section the jury of circuit
  */
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -21,11 +16,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
+use Symfony\Component\Serializer\Context\Normalizer\BackedEnumNormalizerContextBuilder;
 
 /**
- * @property string $id but real pk section_id + juror user_id
+ * @property string $id reak pk section_id + juror user_id
  * @property string $contest_id fk: contests.id
- * @property string $section_id fk: contest_sections.id
+ * @property string|null $section_id fk: contest_sections.id, null for general contest-circuit
  * @property string $user_id fk: user_contacts.id - juror
  * @property bool $is_president used to put first in juror list
  * @property string $qualify president of... professional ...
@@ -36,21 +32,23 @@ use Illuminate\Support\Str;
  * @property-read \App\Models\ContestSection|null $contestSection
  * @property-read \App\Models\UserContact|null $userContact
  * @method static \Database\Factories\ContestJuryFactory factory($count = null, $state = [])
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ContestJury newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ContestJury newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ContestJury onlyTrashed()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ContestJury query()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ContestJury whereContestId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ContestJury whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ContestJury whereDeletedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ContestJury whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ContestJury whereIsPresident($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ContestJury whereQualify($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ContestJury whereSectionId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ContestJury whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ContestJury whereUserId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ContestJury withTrashed(bool $withTrashed = true)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ContestJury withoutTrashed()
+ * @method static Builder<static>|ContestJury forSection()
+ * @method static Builder<static>|ContestJury general()
+ * @method static Builder<static>|ContestJury newModelQuery()
+ * @method static Builder<static>|ContestJury newQuery()
+ * @method static Builder<static>|ContestJury onlyTrashed()
+ * @method static Builder<static>|ContestJury query()
+ * @method static Builder<static>|ContestJury whereContestId($value)
+ * @method static Builder<static>|ContestJury whereCreatedAt($value)
+ * @method static Builder<static>|ContestJury whereDeletedAt($value)
+ * @method static Builder<static>|ContestJury whereId($value)
+ * @method static Builder<static>|ContestJury whereIsPresident($value)
+ * @method static Builder<static>|ContestJury whereQualify($value)
+ * @method static Builder<static>|ContestJury whereSectionId($value)
+ * @method static Builder<static>|ContestJury whereUpdatedAt($value)
+ * @method static Builder<static>|ContestJury whereUserId($value)
+ * @method static Builder<static>|ContestJury withTrashed(bool $withTrashed = true)
+ * @method static Builder<static>|ContestJury withoutTrashed()
  * @mixin \Eloquent
  */
 class ContestJury extends Model
@@ -173,7 +171,26 @@ class ContestJury extends Model
             foreignKey: 'user_id', //         contest_juries.user_contact_id
             ownerKey: 'id' //                 user_contacts.id
         );
-
+        // Log
         return $contact;
+    }
+
+    // SCOPE
+
+    /**
+     * General jury - no section
+     *
+     */
+    public function scopeGeneral(Builder $query): Builder
+    {
+        return $query->whereNull('section_id');
+    }
+
+    /**
+     * Section Jury
+     */
+    public function scopeForSection(Builder $query): Builder
+    {
+        return $query->whereNotNull('section_id');
     }
 }
