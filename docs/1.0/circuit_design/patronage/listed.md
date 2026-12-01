@@ -9,10 +9,13 @@ title: 'Circuit Federation Patronages | Contest Design | Organization'
 
 ---
 
-Circuit Patronages.
-Here you can view Federation Patronages, the only difference
-is that here you must insert all the patronages code assigned
-from the federation, separated by a simple space.
+Contest patronage are unique from every federation,
+here in Circuit patronages info we can join / sum 
+all the patronages, or use a more larger space
+to register all the patronages assigned to all the contests
+n the circuit. As we know all partonage codes are without space
+in it, so we suggest to use simple space to separate
+the list of patronage codes assigned by every federation.
 
 &nbsp;
 
