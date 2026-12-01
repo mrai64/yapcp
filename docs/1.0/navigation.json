@@ -161,7 +161,7 @@
             "pages": [
                 {
                     "page": "circuit_design/circuit/add",
-                    "label": "✍️ New Circuit: one for all..."
+                    "label": "New Circuit: one for all..."
                 },
                 {
                     "page": "circuit_design/patronage/listed",
