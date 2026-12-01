@@ -25,7 +25,7 @@ return new class () extends Migration {
             $table->char('contest_id', 36)->charset('ascii')->collation('ascii_general_ci')
                 ->index()->comment('fk: contests.id contest_sections.contest_id');
             $table->char('section_id', 36)->charset('ascii')->collation('ascii_general_ci')
-                ->nullable()->index()->comment('fk: contest_sections.id');
+                ->nullable()->index()->comment('fk: contest_sections.id | null for contest/circuit');
             $table->string('section_code', 10)->charset('ascii')->collation('ascii_general_ci')
                 ->nullable()->index()->comment('from: section.id->code | null for contest/circuit');
             //
