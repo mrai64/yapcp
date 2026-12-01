@@ -9,7 +9,7 @@ title: 'Circuit Federation Jury | Contest Design | Organization'
 
 ---
 
-## Add a **Circuit** Jury member
+## Add a _Circuit Jury_ member
 
 &nbsp;
 
@@ -17,7 +17,7 @@ title: 'Circuit Federation Jury | Contest Design | Organization'
 
 1. check email in yapcp platform
 1. if not present, ask for name, last name, country
-1. the, or if already present, a subject line to qualify
+1. then, *or if already present*, a subject line to qualify
   jury member
 
 &nbsp;
