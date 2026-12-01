@@ -2,8 +2,8 @@
 title: 'Circuit Federation Jury | Contest Design | Organization'
 ---
 
-- [Fed Patronage(s)](./listed.md)
-- [Add new](./add.md)
+- [Circuit Jury](./listed.md)
+- [Add new Juror](./add.md)
 - [Modify](./modify.md)
 - [Remove](./remove.md)
 
@@ -11,10 +11,10 @@ title: 'Circuit Federation Jury | Contest Design | Organization'
 
 ## About
 
-A jury for all contest section - theme, and
-a jury also for Circuit? Not too much? No, think at
-every Circuit you know: there is'nt a Best Author
-Prze for the contest? And for the Circuit?
+What? A jury for all contest section - theme, and
+**another jury** also for Circuit? Not too much? No, think at
+every Circuit you know: there isn't a *Best Author Prize* for the contest?
+And for the Circuit?
 So to assign a Best Author rather than other sponsor prizes
 we can define the jury, for transparency.
 
