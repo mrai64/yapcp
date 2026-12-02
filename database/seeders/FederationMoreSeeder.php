@@ -26,6 +26,15 @@ class FederationMoreSeeder extends Seeder
         FederationMore::factory()->create([
             'federation_id' => 'FIAP',
             'referenced' => 'user_contact_mores',
+            'field_name' => 'fiapProfileNumber', //
+            'field_label' => 'FIAP Profile Number',
+            'field_validation_rules' => 'required|string|size:10|regex:/^FP-[0-9]{7}$/',
+            'field_default_value' => 'FP-0000000',
+            'field_suggest' => "FIAP Profile number, FP and a 7 digit code, united by a trait. It's not FIAP Card Id",
+        ]);
+        FederationMore::factory()->create([
+            'federation_id' => 'FIAP',
+            'referenced' => 'user_contact_mores',
             'field_name' => 'fiapDistinctions',
             'field_label' => 'FIAP Distinction(s)',
             'field_validation_rules' => 'string|max:255',
