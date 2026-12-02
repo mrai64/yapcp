@@ -39,7 +39,7 @@ class FederationMoreSeeder extends Seeder
             'field_label' => 'FIAP Distinction(s)',
             'field_validation_rules' => 'string|max:255',
             'field_default_value' => '',
-            'field_suggest' => 'List of distinction(s) from FIAP, uppercase and separated by space',
+            'field_suggest' => 'List of distinction(s) from FIAP, all uppercase, and separated by space',
         ]);
         // FIAF
         FederationMore::factory()->create([
