@@ -169,8 +169,8 @@ new class extends Component {
                     <div class="mb-4">
                         <x-yapcp.checkbox 
                             fld="contestAwardIsAward" 
-                            :head="__('Real Prize, or less than')" 
-                            :value="__('Yes, it´s a real prize.')" />
+                            :head="__('Valid for Federation Distinction')" 
+                            :value="__('Yes, it´s valid for Federation Distinction.')" />
                         <x-input-error for="contestAwardIsAward" class="mt-2" />
                     </div>
 
