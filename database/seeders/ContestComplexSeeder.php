@@ -49,7 +49,6 @@ class ContestComplexSeeder extends Seeder
             'name_en' => fake()->text(40) . ' 2026',
             'organization_id' => $organization->id,
             'is_circuit' => false,
-            'federation_list' => '', // 'FIAP PSA',
             'contact_info' => 'email: info@photocontest2026.example',
             'timezone_id' => $timezone->id,
             'vote_rule' => 'num:1..10',
