@@ -1,9 +1,9 @@
 ---
-title: 'Awards | Contest Design | Organization'
+title: 'Circuit Awards | Contest Design | Organization'
 ---
 
 
-- [Awards List](./listed.md)
+- [Circuit Awards List](./listed.md)
 - [Add a Prize](./add.md)
 - [Modify](./modify.md)
 - [Remove](./remove.md)
@@ -24,7 +24,3 @@ to remove, then confirm.
 &nbsp;
 
 ![_](./remove_img02.png)
-
-&nbsp;
-
-![_](./remove_img03.png)
