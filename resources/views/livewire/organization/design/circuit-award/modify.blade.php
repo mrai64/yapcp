@@ -64,6 +64,7 @@ new class () extends Component {
     public function modifyContestAward()
     {
         $validated = $this->validate();
+
         $this->contestAward->update(
             [
                 'award_code' => $validated['contestAwardAwardCode'],
@@ -85,7 +86,7 @@ new class () extends Component {
             {{ __('Modify Circuit Award Prize or Other') }}
         </h2>
         <hr class="mb-4" />
-        <x-yapcp.organization.design.circuit-nav :contest="$contest" active="general" />
+        <x-yapcp.organization.design.circuit-nav :circuit="$contest" active="awards" />
         <hr class="mb-2" />
         <livewire:organization.design.circuit-award.award-nav :contest="$contest" />
         <hr class="mb-2" />
@@ -142,10 +143,10 @@ new class () extends Component {
 
                     <!-- Real Prize, or less -->
                     <div class="mb-4">
-                        <x-yapcp.checkbox
-                            fld="contestAwardIsAward"
-                            :head="__('Real Prize, or less than')"
-                            :value="__('Yes, it´s a real prize.')" />
+                        <x-yapcp.checkbox 
+                            fld="contestAwardIsAward" 
+                            :head="__('Valid for Federation Distinction')" 
+                            :value="__('Yes, it´s valid for Federation Distinction.')" />
                         <x-input-error for="contestAwardIsAward" class="mt-2" />
                     </div>
 
