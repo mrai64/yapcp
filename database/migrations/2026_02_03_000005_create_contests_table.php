@@ -44,9 +44,6 @@ return new class () extends Migration {
                 ->index()
                 ->comment('null, or self fk: contests.id');
 
-            $table->string('federation_list')
-                ->default('')
-                ->comment('free text for federation patronages');
             $table->string('contest_mark')->nullable()->comment('The contest or organization passport photo - mark');
 
             $table->text('contact_info')->comment('contest headquarter, email and so on');

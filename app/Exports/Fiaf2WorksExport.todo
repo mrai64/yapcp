@@ -5,6 +5,9 @@
  *
  * federation: FIAF Italian photographic societies federation | Federazione Italiana Associazioni Fotografiche
  * report: Foto partecipanti ed esiti
+ * 
+ * TODO: Da revisionare per la definizione del model ContestPatronage che sostituisce contests.federation_list
+ *
  */
 
 namespace App\Exports;

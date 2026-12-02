@@ -3,6 +3,9 @@
 /**
  * Federation: FIAF
  * Report : Partecipanti e Ammessi
+ *
+ * TODO: Da revisionare per la definizione del model ContestPatronage che sostituisce contests.federation_list
+ *
  */
 
 namespace App\Exports;
