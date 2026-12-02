@@ -111,22 +111,6 @@
                     "label": "Contest Details"
                 },
                 {
-                    "page": "circuit_design/circuit/add",
-                    "label": "✍️ New Circuit: one for all..."
-                },
-                {
-                    "page": "circuit_design/patronage/listed",
-                    "label": "✍️ Circuit: Patronages"
-                },
-                {
-                    "page": "circuit_design/jury/listed",
-                    "label": "✍️ Circuit: Jury"
-                },
-                {
-                    "page": "circuit_design/award/listed",
-                    "label": "✍️ Circuit: Awards"
-                },
-                {
                     "page": "organizations/contest_work_review",
                     "label": "Participant Works Review"
                 },
@@ -169,6 +153,27 @@
                 {
                     "label": "Contest Catalogue",
                     "href": "#TODO"
+                }
+            ]
+        },
+        {
+            "group": "Circuit, more than contests",
+            "pages": [
+                {
+                    "page": "circuit_design/circuit/add",
+                    "label": "New Circuit: one for all..."
+                },
+                {
+                    "page": "circuit_design/patronage/listed",
+                    "label": "Circuit Patronages"
+                },
+                {
+                    "page": "circuit_design/jury/listed",
+                    "label": "Circuit: Jury"
+                },
+                {
+                    "page": "circuit_design/award/listed",
+                    "label": "Circuit: Awards"
                 }
             ]
         },

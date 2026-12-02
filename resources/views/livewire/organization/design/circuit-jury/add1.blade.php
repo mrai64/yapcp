@@ -76,7 +76,7 @@ new class extends Component {
 <div>
     <x-slot name="header">
         <h2 class="fyk text-2xl font-medium text-gray-900">
-            {{ __('Add Contest Juror / 1st of 3') }}
+            {{ __('Add Circuit Juror / 1st of 3') }}
         </h2>
         <hr class="mb-4" />
         <x-yapcp.organization.design.contest-nav :contest="$contest" active="juries" />
