@@ -1,5 +1,10 @@
 <?php
 
+/**
+ * TODO serve un sistema per rilevare la presenza di una funzione _()
+ *   e non a runtime
+ */
+
 if (! function_exists('_')) {
     function _(...$args)
     {
