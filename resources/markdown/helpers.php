@@ -2,7 +2,7 @@
 
 /**
  * TODO Uso di una cache per le traduzioni, di fatto mai applicata e quindi
- * TODO   rimossa dal parco 
+ * TODO   svuotata
  */
 
 use Illuminate\Support\Facades\App;
@@ -22,13 +22,13 @@ if (! function_exists('__db')) {
         $locale = $locale ?? App::getLocale();
 
         // Logica ipotetica: cerca in cache per evitare query ridondanti
-        // $translation = Cache::tags(['translations'])->remember("db_trans.{$locale}.{$key}", 3600, function () use ($key, $locale) {
-        //     return \App\Models\Translation::where('key', $key)->where('locale', $locale)->value('text');
-        // });
+        $translation = Cache::tags(['translations'])->remember("db_trans.{$locale}.{$key}", 3600, function () use ($key, $locale) {
+            return \App\Models\Translation::where('key', $key)->where('locale', $locale)->value('text');
+        });
 
         // Se trovi la traduzione nel DB, processa i placeholder, altrimenti usa __() nativo
-        // return $translation ? strtr($translation, $replace) : __($key, $replace, $locale);
+        return $translation ? strtr($translation, $replace) : __($key, $replace, $locale);
 
-        return __($key, $replace, $locale);
+        // return __($key, $replace, $locale);
     }
 }
