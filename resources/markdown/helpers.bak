@@ -1,5 +1,10 @@
 <?php
 
+/**
+ * TODO Uso di una cache per le traduzioni, di fatto mai applicata e quindi
+ * TODO   rimossa dal parco 
+ */
+
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Cache;
 
