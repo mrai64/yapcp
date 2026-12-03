@@ -37,16 +37,13 @@ return new class () extends Migration {
                 ->index()->comment('fk: organizations.id');
 
             $table->boolean('is_circuit')->default(false)
-                ->comment('contests joined in circuit');
+                ->comment('false: is contest');
             $table->char('circuit_id', 36)
                 ->charset('ascii')->collation('ascii_general_ci')
                 ->nullable()
                 ->index()
-                ->comment('null or self fk: contests.id');
+                ->comment('null, or self fk: contests.id');
 
-            $table->string('federation_list')
-                ->default('')
-                ->comment('free text for federation patronages');
             $table->string('contest_mark')->nullable()->comment('The contest or organization passport photo - mark');
 
             $table->text('contact_info')->comment('contest headquarter, email and so on');

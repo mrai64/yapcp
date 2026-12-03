@@ -2,6 +2,7 @@
 
 /**
  * Test specifico per l'export FIAF 2 (Opere ed Esiti)
+ * TODO revisionare per rimozione federation_list
  */
 
 namespace Tests\Feature\Export;

@@ -157,6 +157,18 @@ Volt::route('/organization/design/contest/modify-calendar/{contest}', 'organizat
 Volt::route('/organization/design/contest/modify-url/{contest}', 'organization.design.contest.modify-url')
     ->middleware(['auth', 'verified'])
     ->name('organization.design.contest.modify-url');
+Volt::route('/organization/design/circuit/make/{organization}', 'organization.design.circuit.make')
+    ->middleware(['auth', 'verified'])
+    ->name('organization.design.circuit.make');
+Volt::route('/organization/design/circuit/modify-name/{contest}', 'organization.design.circuit.modify-name')
+    ->middleware(['auth', 'verified'])
+    ->name('organization.design.circuit.modify-name');
+Volt::route('/organization/design/circuit/modify-calendar/{contest}', 'organization.design.circuit.modify-calendar')
+    ->middleware(['auth', 'verified'])
+    ->name('organization.design.circuit.modify-calendar');
+Volt::route('/organization/design/circuit/modify-url/{contest}', 'organization.design.circuit.modify-url')
+    ->middleware(['auth', 'verified'])
+    ->name('organization.design.circuit.modify-url');
 
 // ContestPatronage design
 Volt::route('/organization/design/contest-patronage/listed/{contest}', 'organization.design.contest-patronage.listed')
@@ -171,6 +183,19 @@ Volt::route('/organization/design/contest-patronage/modify/{contest_patronage}',
 Volt::route('/organization/design/contest-patronage/remove/{contest_patronage}', 'organization.design.contest-patronage.remove')
     ->middleware(['auth', 'verified']) // , 'can:delete,contest-patronage,contest'])
     ->name('organization.design.contest-patronage.remove');
+// ContestPatronage for Circuit
+Volt::route('/organization/design/circuit-patronage/listed/{contest}', 'organization.design.circuit-patronage.listed')
+    ->middleware(['auth', 'verified'])
+    ->name('organization.design.circuit-patronage.listed');
+Volt::route('/organization/design/circuit-patronage/add/{contest}', 'organization.design.circuit-patronage.add')
+    ->middleware(['auth', 'verified']) // authorize in mount()
+    ->name('organization.design.circuit-patronage.add');
+Volt::route('/organization/design/circuit-patronage/modify/{contest_patronage}', 'organization.design.circuit-patronage.modify')
+    ->middleware(['auth', 'verified']) // authorize in mount() was: ", 'can:modify,contest_patronage,contest'])"
+    ->name('organization.design.circuit-patronage.modify');
+Volt::route('/organization/design/circuit-patronage/remove/{contest_patronage}', 'organization.design.circuit-patronage.remove')
+    ->middleware(['auth', 'verified']) // , 'can:delete,contest_patronage,contest'])
+    ->name('organization.design.circuit-patronage.remove');
 
 // ContestSection design
 Volt::route('/organization/design/contest-section/listed/{contest}', 'organization.design.contest-section.listed')
@@ -191,6 +216,19 @@ Volt::route(
 )
     ->middleware(['auth', 'verified'])
     ->name('organization.design.contest-section.remove');
+// ContestSection for Circuit
+Volt::route('/organization/design/circuit-section/listed/{contest}', 'organization.design.circuit-section.listed')
+    ->middleware(['auth', 'verified'])
+    ->name('organization.design.circuit-section.listed');
+Volt::route('/organization/design/circuit-section/add/{contest}', 'organization.design.circuit-section.add')
+    ->middleware(['auth', 'verified'])
+    ->name('organization.design.circuit-section.add');
+Volt::route('/organization/design/circuit-section/modify/{contest_section}', 'organization.design.circuit-section.modify')
+    ->middleware(['auth', 'verified'])
+    ->name('organization.design.circuit-section.modify');
+Volt::route('/organization/design/circuit-section/remove/{contest_section}', 'organization.design.circuit-section.remove')
+    ->middleware(['auth', 'verified'])
+    ->name('organization.design.circuit-section.remove');
 
 // ContestJury design
 Volt::route('/organization/design/contest-jury/listed/{contest}', 'organization.design.contest-jury.listed')
@@ -211,6 +249,26 @@ Volt::route('/organization/design/contest-jury/modify/{contest_jury}', 'organiza
 Volt::route('/organization/design/contest-jury/remove/{contest_jury}', 'organization.design.contest-jury.remove')
     ->middleware(['auth', 'verified'])
     ->name('organization.design.contest-jury.remove');
+// ContestJury design for Circuit
+Volt::route('/organization/design/circuit-jury/listed/{contest}', 'organization.design.circuit-jury.listed')
+    ->middleware(['auth', 'verified'])
+    ->name('organization.design.circuit-jury.listed');
+// contest_section parm is facultative
+Volt::route('/organization/design/circuit-jury/add1/{contest}/{contest_section?}', 'organization.design.circuit-jury.add1')
+    ->middleware(['auth', 'verified'])
+    ->name('organization.design.circuit-jury.add1');
+Volt::route('/organization/design/circuit-jury/add2/{contest}/{contest_section?}', 'organization.design.circuit-jury.add2')
+    ->middleware(['auth', 'verified'])
+    ->name('organization.design.circuit-jury.add2');
+Volt::route('/organization/design/circuit-jury/add3/{contest}/{contest_section?}', 'organization.design.circuit-jury.add3')
+    ->middleware(['auth', 'verified'])
+    ->name('organization.design.circuit-jury.add3');
+Volt::route('/organization/design/circuit-jury/modify/{contest_jury}', 'organization.design.circuit-jury.modify')
+    ->middleware(['auth', 'verified'])
+    ->name('organization.design.circuit-jury.modify');
+Volt::route('/organization/design/circuit-jury/remove/{contest_jury}', 'organization.design.circuit-jury.remove')
+    ->middleware(['auth', 'verified'])
+    ->name('organization.design.circuit-jury.remove');
 
 // ContestAwards design
 Volt::route('/organization/design/contest-award/listed/{contest}', 'organization.design.contest-award.listed')
@@ -227,6 +285,20 @@ Volt::route('/organization/design/contest-award/modify/{contest_award}', 'organi
 Volt::route('/organization/design/contest-award/remove/{contest_award}', 'organization.design.contest-award.remove')
     ->middleware(['auth', 'verified'])
     ->name('organization.design.contest-award.remove');
+// ContestAwards design for Circuit
+Volt::route('/organization/design/circuit-award/listed/{contest}', 'organization.design.circuit-award.listed')
+    ->middleware(['auth', 'verified'])
+    ->name('organization.design.circuit-award.listed');
+// At now, no section for circuit awards, but theoretically admissible
+Volt::route('/organization/design/circuit-award/add/{contest}', 'organization.design.circuit-award.add')
+    ->middleware(['auth', 'verified'])
+    ->name('organization.design.circuit-award.add');
+Volt::route('/organization/design/circuit-award/modify/{contest_award}', 'organization.design.circuit-award.modify')
+    ->middleware(['auth', 'verified'])
+    ->name('organization.design.circuit-award.modify');
+Volt::route('/organization/design/circuit-award/remove/{contest_award}', 'organization.design.circuit-award.remove')
+    ->middleware(['auth', 'verified'])
+    ->name('organization.design.circuit-award.remove');
 
 // ContestParticipant manage
 // list of contest participants for manage fee_payment

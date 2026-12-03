@@ -62,16 +62,16 @@
                     "label": "How Participate in Contest"
                 },
                 {
-                    "label": "Send requested RAWs",
+                    "label": "✍️ Send requested RAWs",
                     "href": "#"
                 },
                 {
                     "page": "users/federation_list",
-                    "label": "See Federation List"
+                    "label": "See Federation List [info]"
                 },
                 {
                     "page": "users/federation_section",
-                    "label": "See Federation Section List"
+                    "label": "See Federation Section List [info]"
                 }
             ]
         },
@@ -153,6 +153,27 @@
                 {
                     "label": "Contest Catalogue",
                     "href": "#TODO"
+                }
+            ]
+        },
+        {
+            "group": "Circuit, more than contests",
+            "pages": [
+                {
+                    "page": "circuit_design/circuit/add",
+                    "label": "New Circuit: one for all..."
+                },
+                {
+                    "page": "circuit_design/patronage/listed",
+                    "label": "Circuit Patronages"
+                },
+                {
+                    "page": "circuit_design/jury/listed",
+                    "label": "Circuit: Jury"
+                },
+                {
+                    "page": "circuit_design/award/listed",
+                    "label": "Circuit: Awards"
                 }
             ]
         },
