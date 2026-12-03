@@ -19,9 +19,8 @@ title: 'Feature: Templat eper ContestCatalogPage'
 
 ## 📝 Logica Tecnica
 
-La costruzione dei cataloghi passa per la definizione di template che corrispondano a una versione sobria e minimalista basata sull'interfaccia della piattaforma. Ogni pagina del tempplate deve avere una corrispondenza con le pagine definite come record nel model ContestCatalogPagesLayoutSet (aka ContestCatalogPagesLayoutTypeSet). E quindi: Cover, WinnerWork, AdmitWork, BookPage, Empty, e altre. 
+La costruzione dei cataloghi passa per la definizione di template che corrispondano a una versione sobria e minimalista basata sull'interfaccia della piattaforma. Ogni pagina del template deve avere una corrispondenza con le pagine definite come record nel model ContestCatalogPagesLayoutSet (aka ContestCatalogPagesLayoutTypeSet). E quindi: Cover, WinnerWork, AdmitWork, BookPage, Empty, e altre.
 I concorsi possono poi adottare altre pagine purché corrispondano come nome file a quelli del template.
-
 
 ## 🗄️ Modifiche al Database
 
