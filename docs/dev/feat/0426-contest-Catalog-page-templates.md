@@ -4,7 +4,7 @@
 > **Stato:** In Corso  
 > **priorità:** B  
 > **id assegnato:** 2026-11-13.01  
-> **Titolo e urgenza:** B) feat: ContestCatalogPage / template per catalogo  
+> **Titolo e urgenza:** (B) feat: ContestCatalogPage / template per catalogo  
 > **Project/issue link:** [#426](https://github.com/mrai64/yapcp/issues/426)  
 > **Milestone link:** [M5](https://github.com/mrai64/yapcp/milestones/5)
 
