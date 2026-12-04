@@ -19,8 +19,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property \Illuminate\Support\Carbon $created_at
  * @property \Illuminate\Support\Carbon $updated_at
  * @property \Illuminate\Support\Carbon|null $deleted_at
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\ContestCatalogPage> $contestCatalogPage
- * @property-read int|null $contest_catalog_page_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\ContestCatalogPage> $contestCatalogPages
+ * @property-read int|null $contest_catalog_pages_count
  * @method static \Database\Factories\ContestCatalogPagesLayoutSetFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ContestCatalogPagesLayoutSet newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ContestCatalogPagesLayoutSet newQuery()
