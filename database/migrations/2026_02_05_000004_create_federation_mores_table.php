@@ -54,7 +54,7 @@ return new class () extends Migration {
             $table->dateTime('deleted_at')->nullable()->index();
             // idx
             $table->index(['referenced', 'federation_id', 'field_name'], 'general_idx');
-            $table->index(['federation_id', 'field_name'], 'fed_fld_idx');
+            $table->unique(['federation_id', 'field_name'], 'fed_fld_idx');
             // fk
             $table->foreign(['referenced'], 'reference_fk')
                 ->references(['id'])->on('federation_mores_referenced_sets')
