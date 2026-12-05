@@ -1,0 +1,54 @@
+<!-- @extends('catalog.layouts.base') -->
+
+<!-- @section('content') -->
+<!-- position default: left, valid: left, right, center -->
+<!-- imageSide default: right, valid: left, right, background -->
+
+<section
+    class="cover cover--competition cover--[[ position ]] cover--image-[[imageSide]]"
+>
+    <!-- if image present and imageSide background -->
+    <img
+        class="cover__background"
+        src="[[ image ]]"
+        alt=""
+        aria-hidden="true"
+    />
+    <div class="cover__scrim"></div>
+    <!-- endif -->
+
+    <div class="cover__content">
+        <!-- logo default none, valid: url of logo -->
+        <!-- logoAlt default Logo, valid: alternative text -->
+        <!-- if logo present -->
+        <img class="cover__logo" src="[[ logo ]]" alt="[[ logoAlt ]]" />
+        <!-- endif -->
+
+        <!-- if eyebrow present -->
+        <p class="cover__eyebrow">[[ eyebrow ]]</p>
+        <!-- endif -->
+
+        <!-- title must be present -->
+        <h1 class="cover__title">[[ title ]]</h1>
+
+        <!-- if subtitle present -->
+        <p class="cover__subtitle">[[ subtitle ]]</p>
+        <!-- endif -->
+        <!-- if year present-->
+        <p class="cover__year">[[ year ]]</p>
+        <!-- endif -->
+        <!-- if organizer present -->
+        <p class="cover__organizer">[[ organizer ]]</p>
+        <!-- endif -->
+    </div>
+
+    <!-- if image present and imageSide left | right -->
+    <div class="cover__image-wrap">
+        <img class="cover__image" src="[[ image ]]" alt="[[ imageAlt ]]" />
+    </div>
+    <!-- endif -->
+    <!-- if footer present -->
+    <p class="cover__footer">[[ footer ]]</p>
+    <!-- endif -->
+</section>
+<!-- @endsection -->
