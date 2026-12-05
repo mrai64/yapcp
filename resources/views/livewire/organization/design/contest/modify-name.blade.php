@@ -3,8 +3,11 @@
 /**
  * Organization Contest Design / Step 1 - Name and other infos
  *
+ * Note: If/when modified circuitId, some fields are imported from
+ *   circuit
  */
 
+use App\Actions\Yapcp\ApplyCircuitToContestAction;
 use App\Models\Contest;
 use App\Models\Organization;
 use App\Models\UserContact;
@@ -20,33 +23,32 @@ new class () extends Component {
     public string  $contestTimezoneId;
     public string  $contestLangLocal;
     public string  $contestNameLocal;
-    public bool    $contestIsCircuit;
     public string  $contestCircuitId;
     public         $contestCircuitsSet;
     public string  $contestContactInfo;
     public string  $contestAwardCeremonyInfo;
     public string  $contestFeeInfo;
  
-    public function mount(Contest $contest)
+    public function syncFromContest(): void
     {
-        $this->contest = $contest;
-
-        $this->organization = $contest->organization;
-
-        $this->creator = Auth::user()->contact;
-
-        $this->contestNameEn = $contest->name_en ?? '';
-        $this->contestCountryId   = $contest->country_id ?? $this->creator->country_id;
-        $this->contestTimezoneId  = $contest->timezone_id ?? $this->creator->timezone_id;
-        $this->contestLangLocal   = $contest->lang_local ?? $this->creator->lang_local;
-        $this->contestNameLocal   = $contest->name_local ?? '';
-        $this->contestIsCircuit   = (bool) ($contest->is_circuit ?? false);
-        $this->contestCircuitId   = $this->contestIsCircuit ? '' : ($contest->circuit_id ?? '');
+        $this->contestNameEn      = $this->contest->name_en ?? '';
+        $this->contestCountryId   = $this->contest->country_id ?? $this->creator->country_id;
+        $this->contestTimezoneId  = $this->contest->timezone_id ?? $this->creator->timezone_id;
+        $this->contestLangLocal   = $this->contest->lang_local ?? $this->creator->lang_local;
+        $this->contestNameLocal   = $this->contest->name_local ?? '';
+        $this->contestCircuitId   = $this->contest->circuit_id ?? '';
         $this->contestContactInfo = $this->contest->contact_info ?? '';
         $this->contestAwardCeremonyInfo = $this->contest->award_ceremony_info ?? '';
         $this->contestFeeInfo     = $this->contest->fee_info ?? '';
-        //
+    }
+    //
+    public function mount(Contest $contest)
+    {
+        $this->contest = $contest;
+        $this->organization = $contest->organization;
+        $this->creator = Auth::user()->contact;
         $this->contestCircuitsSet = Contest::getCircuits();
+        $this->syncFromContest();
     }
 
     public function rules()
@@ -58,7 +60,6 @@ new class () extends Component {
             'contestTimezoneId' => 'required|string|exists:timezones,id',
             'contestLangLocal' => 'string|max:6',
             'contestNameLocal' => 'string|max:250',
-            'contestIsCircuit' => 'boolean',
             'contestCircuitId'    => [
                 'nullable',
                 'exists:contests,id'
@@ -72,17 +73,20 @@ new class () extends Component {
     public function modifyContest()
     {
         $validated = $this->validate();
+        if ($validated['contestCircuitId'] === '') {
+            $validated['contestCircuitId'] = null;
+        }
 
-        $this->contest->name_en = $validated['contestNameEn'];
-        $this->contest->country_id = $validated['contestCountryId'];
-        $this->contest->timezone_id = $validated['contestTimezoneId'];
-        $this->contest->lang_local = $validated['contestLangLocal'];
-        $this->contest->name_local = $validated['contestNameLocal'];
-        $this->contest->is_circuit = $validated['contestIsCircuit'];
-        $this->contest->circuit_id = $validated['contestIsCircuit'] ? null : ($validated['contestCircuitId'] ?: null);
-        $this->contest->contact_info = $validated['contestContactInfo'];
+        $this->contest->name_en             = $validated['contestNameEn'];
+        $this->contest->country_id          = $validated['contestCountryId'];
+        $this->contest->timezone_id         = $validated['contestTimezoneId'];
+        $this->contest->lang_local          = $validated['contestLangLocal'];
+        $this->contest->name_local          = $validated['contestNameLocal'];
+        $this->contest->is_circuit          = false;
+        $this->contest->circuit_id          = $validated['contestCircuitId'];
+        $this->contest->contact_info        = $validated['contestContactInfo'];
         $this->contest->award_ceremony_info = $validated['contestAwardCeremonyInfo'];
-        $this->contest->fee_info = $validated['contestFeeInfo'];
+        $this->contest->fee_info            = $validated['contestFeeInfo'];
 
         $this->contest->save();
 
@@ -90,6 +94,31 @@ new class () extends Component {
         return redirect()
             ->route('organization.design.contest.modify-name', ['contest' => $this->contest])
             ->with('success', __('Contest infos updated.'));
+    }
+
+    // called by magic
+    public function updatedContestCircuitId(?string $circuitId): void
+    {
+        $this->validateOnly('contestCircuitId');
+        if ( blank($circuitId)) {
+            // out of circuit
+            $this->contest->circuit_id = null;
+            $this->contest->save();
+            return;
+        }
+        // nothing change, change none
+        if ($circuitId === $this->contest->circuit_id) {
+            return;
+        }
+        // change
+        $circuit = Contest::query()
+            ->where('is_circuit', true)
+            ->findOrFail($circuitId);
+        // found
+        app(ApplyCircuitToContestAction::class)
+            ->execute( toContest: $this->contest, fromCircuit: $circuit);
+        // refresh
+        $this->syncFromContest();
     }
 }; ?>
 
@@ -169,35 +198,21 @@ new class () extends Component {
                         <x-input-error for="contestNameLocal" class="mt-2" />
                     </div>
 
-                    <!-- Is a Circuit  -->
-                    <div class="mb-4">
-                        <x-input-label for="contestIsCircuit" :value="__('Circuit record')" />
-                            <x-checkbox wire:model.live="contestIsCircuit" id="contestIsCircuit" name="contestIsCircuit" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500" />
-                            {{ __('Is a Circuit') }}
-                        </label>
-                        <p class="small">{{ __('Circuit is a contests aggregation') }}</p>
-                        <x-input-error for="contestIsCircuit" class="mt-2" />
-                    </div>
-                    <!--/Is a Circuit -->
-
-                    @if (! $contestIsCircuit ) && (! $contestCircuitsSet->isEmpty())
                     <!-- contestCircuitId -->
                     <div class="mb-4">
-                        <x-input-label for="contestCircuitId" :value="__('Circuit')" />
-                        <select wire:model="contestCircuitId"
+                        <x-input-label for="contestCircuitId" :value="__('Into Circuit')" />
+                        <select wire:model.live="contestCircuitId"
                             id="contestCircuitId"
                             name="contestCircuitId"
-                            required >
-                            <option value="">{{ __("...") }}</option>
+                            >
+                            <option value="">{{ __("NO, not in any Circuit") }}</option>
                             @foreach ($contestCircuitsSet as $circuit)
-                                <option value="{{ $circuit->id }}">
-                                    {{ $circuit->name_en }}
-                                </option>
+                                <option value="{{ $circuit->id }}">{{ $circuit->name_en }}</option>
                             @endforeach
                         </select>
+                        <p class="small">{{ __("Some value are overwritten from Circuit to Contest")}}</p>
                         <x-input-error for="contestCircuitId" class="mt-2" />
                     </div>
-                    @endif
 
                     <!-- contestContactInfo -->
                     <div class="mb-4">
