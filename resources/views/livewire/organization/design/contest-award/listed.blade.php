@@ -25,9 +25,9 @@ new class () extends Component {
         $this->organization = $contest->organization;
         // Collection
         $contestAwardsSet = ContestAward::where('contest_id', $this->contest->id)
-            ->orderBy('section_id', 'asc')
-            ->orderBy('is_award', 'desc')
             ->orderBy('section_code', 'asc')
+            ->orderBy('is_award', 'desc')
+            ->orderBy('award_code', 'asc')
             ->get();
         // array group by(), with a fictional fill section_code when is missing
         $this->contestAwardsSet = $contestAwardsSet->groupBy(function ($item){
