@@ -64,21 +64,12 @@ new class () extends Component {
     public function modifyContestAward()
     {
         $validated = $this->validate();
-        // ..or create
-        if ($this->contestAward->award_code <> $validated['contestAwardAwardCode']) {
-            $this->contestAward->delete();
-        }
         //
-        $contestAward = ContestAward::withTrashed()->updateOrCreate(
+        $this->contestAward->update(
             [
-                'contest_id' => $this->contest->id,
-                'section_id' => $this->contestAwardSectionId,
                 'award_code' => $validated['contestAwardAwardCode'],
-            ],
-            [
                 'award_name' => $validated['contestAwardAwardName'],
                 'is_award'   => (bool) $validated['contestAwardIsAward'],
-                'deleted_at' => null, // for soft-deleted record
             ]
         );
 
