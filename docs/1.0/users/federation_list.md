@@ -32,4 +32,4 @@ In yaPCP, for every Federation are exposed:
 
 &nbsp;
 
-![Federation List not admin view](./federation_list_img01.png)
+![_](./federation_list_img01.png)
