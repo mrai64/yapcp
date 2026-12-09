@@ -103,8 +103,6 @@ new class extends Component {
                 <table class="data-table-container w-auto">
                     <tbody>
                     @foreach ($contestWaitingSet as $deltaItem => $contestWaiting)
-                    @endforeach
-                    @forelse ( as )
                         <tr class="border my-2" wire:key="waiting-{{ $contestWaiting->section_id }}-{{ $contestWaiting->user_work_id }}">
                             <td valign="top" class="pe-4">{{ $contestWaitingSet->firstItem() + $deltaItem }}</td>
                             <td valign="top" >
