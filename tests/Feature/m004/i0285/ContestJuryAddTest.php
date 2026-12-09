@@ -1,5 +1,10 @@
 <?php
 
+/**
+ * @see https://github.com/mrai64/yapcp/issues/285
+ *
+ */
+
 use App\Models\Contest;
 use App\Models\ContestJury;
 use App\Models\ContestSection;
