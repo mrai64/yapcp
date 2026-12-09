@@ -17,8 +17,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class () extends Migration {
     /**
      * Run the migrations.
      */
@@ -28,7 +27,8 @@ return new class extends Migration
         //     $table->id();
         //     $table->timestamps();
         // });
-        DB::statement("
+        DB::statement('DROP VIEW IF EXISTS contest_vote_scoreboards');
+        DB::statement('
         CREATE VIEW contest_vote_scoreboards AS
         SELECT
             cw.id AS contest_work_id,
@@ -38,7 +38,7 @@ return new class extends Migration
         LEFT JOIN contest_votes v ON  v.contest_work_id = cw.id AND v.deleted_at IS NULL
         WHERE cw.deleted_at IS NULL
         GROUP by cw.id, cw.section_id
-        ");
+        ');
     }
 
     /**

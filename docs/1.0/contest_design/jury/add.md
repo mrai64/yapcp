@@ -8,7 +8,8 @@ title: 'Jurors | Contest Design | Organization'
 <!-- images must be uploaded in same folder of md then url prefixed by ./  -->
 
 - [Jury members](listed.md)
-- [Add a Juror](add.md)
+- [Add a Juror](add.md#add-a-juror-to-jury)
+  - [Add a Jury to Section](add.md#add-same-jury-to-sections)
 - [Modify some Juror info](modify.md)
 - [Remove a Juror](remove.md)
 
@@ -79,3 +80,34 @@ What if? she/he is not in Platform
 &nbsp;
 
 ![_](./add_img11.png)
+
+---
+
+## Add same Jury to sections
+
+In yapcp platform we have planned for a jury for every section,
+but sometimes, when possible, it's a unique jury that vote all
+the section. And now? we need to reply all the jurors for every section?
+No, see the pictures: after you inserted the last juror of first
+section, a link in every section allow you to apply the same jury
+to every section. _Easy peasy lemon squeezy._
+
+&nbsp;
+
+![_](./add_img12.png)
+
+&nbsp;
+
+![_](./add_img13.png)
+
+&nbsp;
+
+![_](./add_img14.png)
+
+&nbsp;
+
+![_](./add_img15.png)
+
+&nbsp;
+
+![_](./add_img16.png)
