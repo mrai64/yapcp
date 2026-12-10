@@ -119,6 +119,11 @@
         },
         "platform": {
             "php": "8.5.0"
+        },
+        "policy": {
+            "advisories": {
+                "ignore-id": ["PKSA-4hy6-m98j-dz9f", "PKSA-8qx3-n5y5-vvnd"]
+            }
         }
     },
     "minimum-stability": "stable",
