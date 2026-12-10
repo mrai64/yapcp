@@ -213,7 +213,6 @@ new class () extends Component {
                         <p class="small">{{ __("Some value are overwritten from Circuit to Contest")}}</p>
                         <x-input-error for="contestCircuitId" class="mt-2" />
                     </div>
-                    @endif
 
                     <!-- contestContactInfo -->
                     <div class="mb-4">
