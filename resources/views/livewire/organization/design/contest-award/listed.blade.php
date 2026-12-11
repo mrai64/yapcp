@@ -5,8 +5,10 @@
  *
  */
 
+use App\Actions\Yapcp\ApplyAwardFromSectionToSectionAction;
 use App\Models\Contest;
 use App\Models\ContestAward;
+use App\Models\ContestSection;
 use App\Models\Organization;
 use Livewire\Volt\Component;
 
@@ -16,6 +18,10 @@ new class () extends Component {
     public Organization $organization;
     public array $contestAwardsSet;
     //
+    public $contestWithData;
+    public bool $noSections;
+    public ?ContestSection $firstSectionWithAward = null;
+    //
     public function mount(Contest $contest)
     {
         // 1st: you can:create?
@@ -24,23 +30,64 @@ new class () extends Component {
         $this->contest = $contest;
         $this->organization = $contest->organization;
         // Collection
+        $this->loadContestData();
+        $this->loadAwardsSet();
+    }
+
+    protected function loadAwardsSet(): void
+    {
         $contestAwardsSet = ContestAward::where('contest_id', $this->contest->id)
             ->orderBy('section_code', 'asc')
             ->orderBy('is_award', 'desc')
             ->orderBy('award_code', 'asc')
             ->get();
-        // array group by(), with a fictional fill section_code when is missing
-        $this->contestAwardsSet = $contestAwardsSet->groupBy(function ($item){
-                return $item->section_code ?? '..';
-            })
-            ->toArray();
+
+        $this->contestAwardsSet = $contestAwardsSet->groupBy(function ($item) {
+            return $item->section_code ?? '..';
+        })->toArray();
     }
+    protected function loadContestData(): void
+    {
+        // contest > contestSections > contestAwards
+        $this->contestWithData = Contest::with(['contestSections.contestAwards'])
+            ->find($this->contest->id);
+        $this->firstSectionWithAward = $this->contestWithData
+            ?->contestSections
+            ->first(fn (ContestSection $section):bool => $section->contestAwards->isNotEmpty());
+    }
+    // act copy
+    public function applyAwardFromFirstSection(string $toSectionId): void
+    {
+        $this->loadContestData();
+        //
+        if ($this->firstSectionWithAward === null) {
+            return;
+        }
+        // pick toSectionId > toSection
+        $toSection = $this->contestWithData
+            ?->contestSections
+            ->firstWhere('id', $toSectionId);
+        // check
+        if ($toSection === null || $toSection->is($this->firstSectionWithAward)) {
+            return;
+        }
+        // do the job
+        app(ApplyAwardFromSectionToSectionAction::class)->execute( $toSection, $this->firstSectionWithAward);
+        //
+        $this->loadContestData();
+        $this->loadAwardsSet();
+        // ad
+        session()->flash('success', __('Awards copied from :section.', [
+            'section' => trim($this->firstSectionWithAward->code.' '.$this->firstSectionWithAward->name_en),
+        ]));
+    }
+
 }; ?>
 
 <div>
     <x-slot name="header">
         <h2 class="fyk text-2xl font-medium text-gray-900">
-            {{ __('Modify Contest infos') }}
+            {{ __('Contest Awards') }}
         </h2>
         <hr class="mb-4" />
         <x-yapcp.organization.design.contest-nav :contest="$contest" active="awards" />
@@ -94,33 +141,78 @@ new class () extends Component {
                     txt="Add Another Award"
                     url="{{ route('organization.design.contest-award.add', ['contest' => $contest]) }}" />
 
-                @foreach ($contestAwardsSet as $section => $prizeSet)
-                <div class="my-4 border">
-                    <div class="fyk text-2xl mb-4">
-                        {{ ($section == '..') ? __("Contest Awards") : __("Section Code: :code", ['code' => $section])}}
+                @if (!empty($contestAwardsSet['..']))
+                    <div class="my-4 border p-4">
+                        <div class="fyk text-2xl mb-4">
+                            {{ __('Contest Awards') }}
+                        </div>
+                        <ul>
+                            @foreach ($contestAwardsSet['..'] as $contestAward)
+                                <li class="font-mono my-2 px-4 py-2">
+                                    {{ $contestAward['is_award'] ? '🏆' : '🎖️' }}
+                                    {{ $contestAward['award_code'] }}
+                                    {{ $contestAward['award_name'] }}<br />
+                                    <x-yapcp.inline-link
+                                        txt="Modify"
+                                        url="{{ route('organization.design.contest-award.modify', ['contest_award' => $contestAward['id']]) }}" />
+                                    <x-yapcp.inline-link
+                                        txt="Remove"
+                                        url="{{ route('organization.design.contest-award.remove', ['contest_award' => $contestAward['id']]) }}" />
+                                </li>
+                            @endforeach
+                        </ul>
                     </div>
-                    <ul>
-                    @foreach ($prizeSet as $contestAward)
-                        <li class="font-mono my-2 px-4 py-2">
-                            {{ $contestAward['is_award'] ? '🏆' : '📜' }}
-                            {{ $contestAward['award_code'] }} 
-                            {{ $contestAward['award_name'] }}<br />
-                            <x-yapcp.inline-link
-                                txt="Modify"
-                                url="{{ route('organization.design.contest-award.modify', ['contest_award' => $contestAward['id']]) }}" />
-                            <x-yapcp.inline-link
-                                txt="Remove"
-                                url="{{ route('organization.design.contest-award.remove', ['contest_award' => $contestAward['id']]) }}" />
-                        </li>
-                    @endforeach
-                    </ul>
-                </div>
+                @endif
+
+                @foreach ($contestWithData?->contestSections ?? [] as $section)
+                    @php
+                        $prizeSet = $contestAwardsSet[$section->code] ?? [];
+                    @endphp
+                    <div class="my-4 border p-4">
+                        <div class="fyk text-2xl mb-4">
+                            {{ __('Section Code: :code', ['code' => $section->code]) }}
+                            @if ($section->name_en)
+                                <span class="text-base font-normal text-gray-600">— {{ $section->name_en }}</span>
+                            @endif
+                        </div>
+
+                        @if ($firstSectionWithAward && $section->isNot($firstSectionWithAward))
+                            <x-secondary-button
+                                class="mb-4"
+                                wire:click="applyAwardFromFirstSection('{{ $section->id }}')"
+                                wire:loading.attr="disabled">
+                                {{ __('Copy Awards from :section', ['section' => trim($firstSectionWithAward->code.' '.$firstSectionWithAward->name_en)]) }}
+                            </x-secondary-button>
+                        @endif
+
+                        @if (count($prizeSet) > 0)
+                            <ul>
+                                @foreach ($prizeSet as $contestAward)
+                                    <li class="font-mono my-2 px-4 py-2">
+                                        {{ $contestAward['is_award'] ? '🏆' : '🎖️' }}
+                                        {{ $contestAward['award_code'] }}
+                                        {{ $contestAward['award_name'] }}<br />
+                                        <x-yapcp.inline-link
+                                            txt="Modify"
+                                            url="{{ route('organization.design.contest-award.modify', ['contest_award' => $contestAward['id']]) }}" />
+                                        <x-yapcp.inline-link
+                                            txt="Remove"
+                                            url="{{ route('organization.design.contest-award.remove', ['contest_award' => $contestAward['id']]) }}" />
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @else
+                            <p class="text-sm text-gray-500 italic px-4 py-2">
+                                {{ __('No awards assigned to this section yet.') }}
+                            </p>
+                        @endif
+                    </div>
                 @endforeach
 
                 <hr class="my-4" />
 
                 <p class="text-sm">
-                    {{ __("Legend: 🏆 / primary prize, 📜 / secondary prize")}}
+                    {{ __("Legend: 🏆 / Prize valid for distinction, 📜 / prize in any case")}}
                 </p>
                 @endif
             </div>
