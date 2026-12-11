@@ -4,7 +4,7 @@ title: 'Feature: Organization / Contest Design / Circuit Awards'
 
 > **Branch:** `feat/0452-contest-award-circuit`  
 > **Project/issue link:** [#452](https://github.com/mrai64/yapcp/issues/452)  
-> **Stato:** In Corso  
+> **Stato:** Chiuso  
 > **priorità:** A  
 > **id assegnato:** 2026-11-30.01  
 > **Titolo e urgenza:** (A) feat: Organization / Contest Design / Contest - Circuit Add / 7 ContestAwards CRUD

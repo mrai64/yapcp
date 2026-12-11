@@ -4,7 +4,7 @@ title: 'Feature: Organization / Contest Design / Giuria del Circuito'
 
 > **Branch:** `feat/0450-contest-jury-circuit`  
 > **Project/issue link:** [#450](https://github.com/mrai64/yapcp/issues/450)  
-> **Stato:** In Corso  
+> **Stato:** Chiuso  
 > **priorità:** A  
 > **id assegnato:** 2026-11-28.01  
 > **Titolo e urgenza:** (A) feat: Organization / Contest Design / Contest - Circuit Add / 6 ContestJury CRUD  

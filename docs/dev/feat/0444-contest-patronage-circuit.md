@@ -4,7 +4,7 @@ title: 'Feature: Organization Contest Design / Circuit - Contest PatronageS add'
 
 > **Branch:** `feat/0444-contest-patronage-circuit`  
 > **Project/issue link:** [#444](https://github.com/mrai64/yapcp/issues/444)  
-> **Stato:** In Corso / Revisione  
+> **Stato:** Chiuso  
 > **priorità:** A  
 > **id assegnato:** aaaa-mm-gg.nn  
 > **Titolo e urgenza:** Quello riportato nel project, senza id  

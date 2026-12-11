@@ -4,12 +4,12 @@ title: 'Feature: Copia premi da sezione a sezione'
 
 > **Branch:** `feat/0460-contest-award-copy`  
 > **Project/issue link:** [#460](https://github.com/mrai64/yapcp/issues/460)  
-> **Stato:** In Corso  
+> **Stato:** Chiuso  
 > **priorità:** B  
 > **id assegnato:** 2026-12-09.01  
 > **Titolo e urgenza:** (B) feat: Organization / Contest Design / ContestAward copy from another Section  
 > **Milestone link:** [M5](https://github.com/mrai64/yapcp/milestones/5)
-> **Autori:** mrai64, antigravity / copilot / gemini / claude
+> **Autori:** mrai64, copilot
 
 - [📝 Logica Tecnica](#-logica-tecnica)
 - [🗄️ Modifiche al Database](#️-modifiche-al-database)

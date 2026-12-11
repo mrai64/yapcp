@@ -4,6 +4,9 @@ title: 'Awards | Contest Design | Organization'
 
 - [Awards List](./listed.md)
 - [Add a Prize](./add.md)
+    - [Add a Contest prize / a Section Prize](#add-a-contest-prize--a-section-prize)
+    - [Add a lot of Contest Prize](#add-a-lot-of-contest-prize)
+    - [In Circuit from contest to Contest](#in-circuit-from-contest-to-contest)
 - [Modify](./modify.md)
 - [Remove](./remove.md)
 
@@ -49,3 +52,38 @@ on *Open M*, coded BN to copy all the awards into the section.
 
 Done. *Easy peasy lemon squeezy.*
 ![_](./add_img04.png)
+
+## In Circuit from contest to Contest
+
+Only for contest-in-circuit, usually the prize award
+are in a contest-in-circuit the same, so why repeat
+the insert for every contest, after the first?
+
+&nbsp;
+
+![_](./add_img05.png)
+
+&nbsp;
+
+![_](./add_img06.png)
+
+&nbsp;
+
+![_](./add_img07.png)
+
+&nbsp;
+
+![_](./add_img08.png)
+
+&nbsp;
+
+![_](./add_img09.png)
+
+&nbsp;
+
+![_](./add_img10.png)
+
+&nbsp;
+
+Done. *Easy peasy lemon squeezy.*
+![_](./add_img11.png)
