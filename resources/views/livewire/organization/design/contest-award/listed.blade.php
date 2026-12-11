@@ -6,6 +6,7 @@
  */
 
 use App\Actions\Yapcp\ApplyAwardFromSectionToSectionAction;
+use App\Actions\Yapcp\ApplyAwardFromContestToContestAction;
 use App\Models\Contest;
 use App\Models\ContestAward;
 use App\Models\ContestSection;
@@ -19,8 +20,8 @@ new class () extends Component {
     public array $contestAwardsSet;
     //
     public $contestWithData;
-    public bool $noSections;
     public ?ContestSection $firstSectionWithAward = null;
+    public ?Contest $firstContestWithAward = null;
     //
     public function mount(Contest $contest)
     {
@@ -30,8 +31,25 @@ new class () extends Component {
         $this->contest = $contest;
         $this->organization = $contest->organization;
         // Collection
+        $this->loadCircuitData();
         $this->loadContestData();
         $this->loadAwardsSet();
+    }
+
+    protected function loadCircuitData(): void
+    {
+        $this->firstContestWithAward = null;
+
+        if ($this->contest->circuit_id === null) {
+            return;
+        }
+
+        $this->firstContestWithAward = Contest::query()
+            ->where('circuit_id', $this->contest->circuit_id)
+            ->whereKeyNot($this->contest->id)
+            ->whereHas('contestAwards')
+            ->orderBy('id')
+            ->first();
     }
 
     protected function loadAwardsSet(): void
@@ -46,6 +64,7 @@ new class () extends Component {
             return $item->section_code ?? '..';
         })->toArray();
     }
+
     protected function loadContestData(): void
     {
         // contest > contestSections > contestAwards
@@ -74,11 +93,32 @@ new class () extends Component {
         // do the job
         app(ApplyAwardFromSectionToSectionAction::class)->execute( $toSection, $this->firstSectionWithAward);
         //
+        // $this->loadCircuitData();
         $this->loadContestData();
         $this->loadAwardsSet();
         // ad
         session()->flash('success', __('Awards copied from :section.', [
             'section' => trim($this->firstSectionWithAward->code.' '.$this->firstSectionWithAward->name_en),
+        ]));
+    }
+    //
+    public function applyAwardFromFirstContest(): void
+    {
+        $this->loadCircuitData();
+
+        if ($this->firstContestWithAward === null) {
+            return;
+        }
+
+        app(ApplyAwardFromContestToContestAction::class)
+            ->execute($this->contest, $this->firstContestWithAward);
+
+        $this->loadCircuitData();
+        $this->loadContestData();
+        $this->loadAwardsSet();
+
+        session()->flash('success', __('Awards copied from :contest.', [
+            'contest' => $this->firstContestWithAward?->name_en,
         ]));
     }
 
@@ -125,6 +165,15 @@ new class () extends Component {
                     </ul>
                 </div>
                 <br />
+                @endif
+
+                @if ($firstContestWithAward)
+                    <x-secondary-button
+                        class="mb-4"
+                        wire:click="applyAwardFromFirstContest"
+                        wire:loading.attr="disabled">
+                        {{ __('Copy Awards from :contest', ['contest' => $firstContestWithAward->name_en]) }}
+                    </x-secondary-button>
                 @endif
 
                 @if (!$contestAwardsSet)

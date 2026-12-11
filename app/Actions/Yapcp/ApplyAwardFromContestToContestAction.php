@@ -1,98 +1,90 @@
 <?php
 
 /**
- * To copy from contest to contest the contestAward set,
- * exchanging contest_id in record
- *
+ * Copy contest awards from one contest to another within the same circuit.
  */
 
 namespace App\Actions\Yapcp;
 
 use App\Models\Contest;
 use App\Models\ContestAward;
+use App\Models\ContestSection;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 class ApplyAwardFromContestToContestAction
 {
     /**
-     * Copy all contest award from one contest to another contest
-     *   within the same circuit
+     * Copy all awards from one contest to another within the same circuit.
      */
     public function execute(Contest $toContest, Contest $fromContest): Contest
     {
-        // contest must be in the same circuit
-        if ($toContest->circuit_id === null || $fromContest->circuit_id === null) {
+        if (
+            $toContest->circuit_id === null
+            || $fromContest->circuit_id === null
+            || $toContest->circuit_id !== $fromContest->circuit_id
+        ) {
             throw new InvalidArgumentException('Both contests must belong to the same circuit.');
         }
-        if ($toContest->circuit_id !== $fromContest->circuit_id) {
-            throw new InvalidArgumentException('Both contests must belong to the same circuit.');
-        }
-        // not the same contest
+
         if ($toContest->is($fromContest)) {
             return $toContest;
         }
-        //
+
         $fromAwards = ContestAward::query()
-            ->where('contest_id', $fromContest->contest_id)
-            ->whereNotNull('section_id')
+            ->where('contest_id', $fromContest->id)
             ->get();
-        //
+
         if ($fromAwards->isEmpty()) {
             return $toContest;
         }
-        //
-        return DB::transaction(function () use ($toContest, $fromAwards): Contest {
-            //
+
+        $toSectionsByCode = ContestSection::query()
+            ->where('contest_id', $toContest->id)
+            ->get()
+            ->keyBy('code');
+
+        return DB::transaction(function () use ($toContest, $fromAwards, $toSectionsByCode): Contest {
             $existingAwardsByAwardCode = ContestAward::withTrashed()
                 ->where('contest_id', $toContest->id)
-                ->whereNotNull('section_id')
                 ->get()
-                ->KeyBy('award_code');
-            //
+                ->keyBy('award_code');
+
             foreach ($fromAwards as $fromAward) {
+                $sectionId = null;
+                if ($fromAward->section_id !== null) {
+                    $toSection = $toSectionsByCode->get($fromAward->section_code);
+                    if ($toSection === null) {
+                        throw new InvalidArgumentException(
+                            "The target contest does not have section {$fromAward->section_code}."
+                        );
+                    }
+                    $sectionId = $toSection->id;
+                }
+
+                $attributes = [
+                    'contest_id' => $toContest->id,
+                    'section_id' => $sectionId,
+                    'section_code' => $fromAward->section_code,
+                    'award_code' => $fromAward->award_code,
+                    'award_name' => $fromAward->award_name,
+                    'is_award' => $fromAward->is_award,
+                ];
+
                 $existingAward = $existingAwardsByAwardCode->get($fromAward->award_code);
                 if ($existingAward !== null) {
-                    // found
                     if (! $existingAward->trashed()) {
-                        continue; // do nothing, really nothing
+                        continue;
                     }
-                    // found thrashed
+
                     $existingAward->restore();
-                    $existingAward->update([
-                        'contest_id'     => $toContest->contest_id,
-                        'section_id'     => $fromAward->section_id,
-                        'award_code'     => $fromAward->award_code,
-                        'section_code'   => $fromAward->section_code,
-                        'award_name'     => $fromAward->award_name,
-                        'is_award'       => $fromAward->is_award,
-                        // winner_work_id
-                        // winner_user_id
-                        // winner_name
-                        // citation
-                        // created_at
-                        // updated_at
-                        // deleted_at
-                    ]);
-                } else {
-                    // missing
-                    ContestAward::create([
-                        'contest_id'     => $toContest->contest_id,
-                        'section_id'     => $fromAward->section_id,
-                        'award_code'     => $fromAward->award_code,
-                        'section_code'   => $fromAward->section_code,
-                        'award_name'     => $fromAward->award_name,
-                        'is_award'       => $fromAward->is_award,
-                        // winner_work_id
-                        // winner_user_id
-                        // winner_name
-                        // citation
-                        // created_at
-                        // updated_at
-                        // deleted_at
-                    ]);
+                    $existingAward->update($attributes);
+                    continue;
                 }
+
+                ContestAward::create($attributes);
             }
+
             return $toContest->load('contestAwards');
         });
     }
