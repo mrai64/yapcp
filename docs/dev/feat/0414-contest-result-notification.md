@@ -2,10 +2,8 @@
 title: 'Feature: Notifica risultati concorso per email'
 ---
 
-# Feature: Notifica risultati concorso per email
-
 > **Branch:** `feat/0414-contest-result-notification`  
-> **Stato:** Revisione  
+> **Stato:** Chiuso  
 > **priorità:** A  
 > **id assegnato:** 2026-11-03.01  
 > **Titolo e urgenza:** (A) feat: Organization / Contest Manage / Result Notification  

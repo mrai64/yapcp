@@ -4,11 +4,11 @@ title: 'Feature: Copia premi tra concorsi dello stesso circuito'
 
 > **Branch:** `feat/0459-contest-award-copy`  
 > **Project/issue link:** [#459](https://github.com/mrai64/yapcp/issues/459)  
-> **Stato:** In Corso  
+> **Stato:** Chiuso  
 > **priorità:** B  
 > **id assegnato:** 2026-12-06.03  
 > **Titolo e urgenza:** (B) feat: Organization / Contest Design / ContestAward copy from another ContestInCircuit  
-> **Milestone link:** [M5](https://github.com/mrai64/yapcp/milestones/5)
+> **Milestone link:** [M7](https://github.com/mrai64/yapcp/milestones/7)
 > **Autori:** mrai64, antigravity / copilot / gemini / claude
 
 - [📝 Logica Tecnica](#-logica-tecnica)

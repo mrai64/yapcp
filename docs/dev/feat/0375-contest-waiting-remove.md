@@ -2,13 +2,11 @@
 title: 'Feature: Revisione lista opere sospese'
 ---
 
-# Feature: Revisione lista opere sospese
-
 > **Branch:** `feat/0375-contest-waiting-remove`  
 > **Stato:** Chiuso  
 > **priorità:** A  
 > **id assegnato:** 2026-10-10.01  
-> **Titolo e urgenza:** (A) feat: Organization / Contest Manage Before Jury / ContestWaiting - remove   
+> **Titolo e urgenza:** (A) feat: Organization / Contest Manage Before Jury / ContestWaiting - remove  
 > **Project/issue link:** [#375](https://github.com/mrai64/yapcp/issues/375)  
 > **Milestone link:** [M5](https://github.com/mrai64/yapcp/milestones/5)
 

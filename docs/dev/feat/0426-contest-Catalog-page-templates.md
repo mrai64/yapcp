@@ -1,7 +1,7 @@
 # Feature: Template per ContestCatalogPage
 
 > **Branch:** `feat/0426-contest-Catalog-page-templates`  
-> **Stato:** In Corso  
+> **Stato:** Chiuso  
 > **priorità:** B  
 > **id assegnato:** 2026-11-13.01  
 > **Titolo e urgenza:** (B) feat: ContestCatalogPage / template per catalogo  

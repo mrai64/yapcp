@@ -2,13 +2,11 @@
 title: 'Feature: Lista Concorrenti Partecipanti per modifica status pagamento'
 ---
 
-# Feature: Lista Concorrenti Partecipanti per modifica status pagamento
-
 > **Branch:** `feat/0376-contest-participant`  
 > **Stato:** Chiuso  
 > **priorità:** A  
-> **id assegnato:** aaaa-mm-gg.nn  
-> **Titolo e urgenza:** Quello riportato nel project, senza id  
+> **id assegnato:** 2026-10-10.02  
+> **Titolo e urgenza:** (B) feat: Organization / Contest Manage / ContestParticipant review  
 > **Project/issue link:** [#376](https://github.com/mrai64/yapcp/issues/376)  
 > **Milestone link:** [M5](https://github.com/mrai64/yapcp/milestones/5)
 

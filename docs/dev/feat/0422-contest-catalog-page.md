@@ -2,10 +2,8 @@
 title: 'Feature: Modello ContestCatalogPage e Layout Set'
 ---
 
-# Feature: Modello ContestCatalogPage e Layout Set
-
 > **Branch:** `feat/0422-contest-catalog-page`  
-> **Stato:** Revisione  
+> **Stato:** Chiuso  
 > **priorità:** B  
 > **id assegnato:** 2026-11-06.02  
 > **Titolo e urgenza:** (B) feat: Nuovo modello ContestCatalogPage oppure ContestSlide  

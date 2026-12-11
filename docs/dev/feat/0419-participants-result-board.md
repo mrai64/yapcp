@@ -2,10 +2,8 @@
 title: 'Feature: Pannello Partecipanti fine concorso'
 ---
 
-# Feature: Pannello Partecipanti fine concorso
-
 > **Branch:** `feat/0419-participants-result-board`  
-> **Stato:** Revisione  
+> **Stato:**  Chiuso  
 > **priorità:** A  
 > **id assegnato:** 2026-11-04.01  
 > **Titolo e urgenza:** (A) feat: Organization / Contest Manage / After Jury / Participation Board  

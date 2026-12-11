@@ -1,8 +1,6 @@
 ---
-title: 'Feature: Nome Funzione'
+title: 'Feature: Contest Manage - Contest Dashboard'
 ---
-
-# Feature: Nome Funzione
 
 > **Branch:** `feat/0386-organization-dashboard`  
 > **Stato:** Chiuso  

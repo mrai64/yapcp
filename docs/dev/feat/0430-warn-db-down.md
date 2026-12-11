@@ -2,10 +2,8 @@
 title: 'Feature: Avviso db manager down'
 ---
 
-# Feature: Avviso server DB spento
-
 > **Branch:** `feat/0430-warn-db-down`  
-> **Stato:** Revisione  
+> **Stato:** Chiuso  
 > **priorità:** B  
 > **id assegnato:** 2026-11-14.01  
 > **Titolo e urgenza:** (B) feat: funzione di avviso "server DB spento"  

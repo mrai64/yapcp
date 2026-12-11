@@ -2,8 +2,6 @@
 title: 'Feature: Votazione del giurato'
 ---
 
-# Feature: Votazione del giurato
-
 > **Branch:** `feat/0387-contest-vote-add`  
 > **Stato:** Chiuso  
 > **priorità:** A  

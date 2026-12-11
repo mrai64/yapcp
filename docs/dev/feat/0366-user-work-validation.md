@@ -2,8 +2,6 @@
 title: 'Feature: Contest Work review before Jury start'
 ---
 
-# Feature: Contest Work review before Jury start
-
 > **Branch:** `feat/0366-user-work-validation`  
 > **Stato:** Chiuso  
 > **priorità:** A  

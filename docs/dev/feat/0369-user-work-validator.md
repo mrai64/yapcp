@@ -1,14 +1,12 @@
 ---
-title: 'Feature: Verifica immagine con scrittura d ContestWaiting O di UserWorkValidator'
+title: 'Feature: Verifica immagine con scrittura di ContestWaiting, O di UserWorkValidator'
 ---
-
-# Feature: Verifica immagine con scrittura d ContestWaiting O di UserWorkValidator
 
 > **Branch:** `feat/0369-user-work-validator`  
 > **Stato:** Chiuso  
 > **priorità:** A  
-> **id assegnato:** aaaa-mm-gg.nn  
-> **Titolo e urgenza:** Quello riportato nel project, senza id  
+> **id assegnato:** 2026-10-09.02  
+> **Titolo e urgenza:** (A) feat: Organization / Contest Manage Before Jury / UserWorkValidation - add per opera validata  
 > **Project/issue link:** [#369](https://github.com/mrai64/yapcp/issues/369)  
 > **Milestone link:** [M5](https://github.com/mrai64/yapcp/milestones/5)
 

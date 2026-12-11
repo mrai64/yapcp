@@ -1,8 +1,6 @@
 ---
-title: 'Feature: Nome Funzione'
+title: 'Feature: Contest Manage / Juror Dashboard'
 ---
-
-# Feature: Nome Funzione
 
 > **Branch:** `feat/0385-juror-dashboard`  
 > **Stato:** Chiuso  

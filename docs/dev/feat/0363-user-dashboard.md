@@ -2,8 +2,6 @@
 title: 'Feature: Aggiungere elenco concorsi nel cruscotto utente'
 ---
 
-# Feature: Aggiungere elenco concorsi nel cruscotto utente
-
 > **Branch:** `feat/0363-user-dashboard`  
 > **Stato:** In Corso  
 > **priorità:** A  

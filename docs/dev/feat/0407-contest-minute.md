@@ -2,8 +2,6 @@
 title: 'Feature: Bozza del Verbale di Giuria'
 ---
 
-# Feature: Bozza del Verbale di Giuria
-
 > **Branch:** `feat/0407-contest-minute`  
 > **Stato:** Chiuso  
 > **priorità:** A  

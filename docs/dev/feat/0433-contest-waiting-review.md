@@ -2,10 +2,8 @@
 title: 'Feature: ContestWaiting Verifica pre-risoluzione (Section is Full Check)'
 ---
 
-# Feature: ContestWaiting Verifica pre-risoluzione (Section is Full Check)
-
 > **Branch:** `feat/0433-contest-waiting-review`  
-> **Stato:** In Corso / Revisione  
+> **Stato:** Chiuso  
 > **priorità:** A  
 > **id assegnato:** 2026-11-15.01  
 > **Titolo e urgenza:** (A) feat: Organization / contest Manage / ContestWaiting - check pre-resolve  

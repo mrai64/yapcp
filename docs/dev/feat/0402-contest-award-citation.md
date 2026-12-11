@@ -2,10 +2,8 @@
 title: 'Feature: Add column Citation to ContestAward model'
 ---
 
-# Feature: Add column Citation to ContestAward model
-
 > **Branch:** `feat/0402-contest-award-citation`  
-> **Stato:** In Corso  
+> **Stato:** Chiuso  
 > **priorità:** B  
 > **id assegnato:** 2026-10-23.02  
 > **Titolo e urgenza:** (B) ContestAward : aggiungere colonna Citation  
