@@ -27,3 +27,25 @@ The insert form
 
 Done
 ![_](./add_img02.png)
+
+## Add a lot of Contest Prize
+
+If your competition involves a large number of prizes and there are also groups of identical prizes (e.g. 10 Honourable Mentions, 5 certificates), you may find it advantageous and convenient to copy them automatically from one section to another.
+
+However, this does require a couple of precautions: use the section code in the prize code (e.g. BN01, BN02, BNA, BNB, etc.) and a clear yet shareable description in the prize name. If, after copying, you then have to replace a specific term in *most/all* the prizes – for example, ‘Open M’ with ‘Open C’ – the advantage could turn into a disadvantage.
+
+*Translated with DeepL.com (free version)*
+
+After wrote all awards in a first section, into the award list are available
+some buttons in correspondence of section headers. Just a click and the action start.
+
+&nbsp;
+
+In that example we have all the *Open C* awards, coded CL, then we click
+on *Open M*, coded BN to copy all the awards into the section.
+![_](./add_img03.png)
+
+&nbsp;
+
+Done. *Easy peasy lemon squeezy.*
+![_](./add_img04.png)
