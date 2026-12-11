@@ -13,6 +13,7 @@ title: 'Feature: Copia premi da sezione a sezione'
 
 - [📝 Logica Tecnica](#-logica-tecnica)
 - [🗄️ Modifiche al Database](#️-modifiche-al-database)
+- [📚 Manuale e modifiche correlate](#-manuale-e-modifiche-correlate)
 - [👮‍♂️ Pre Merge check](#️-pre-merge-check)
 - [🚀 Note per il Deploy](#-note-per-il-deploy)
 
@@ -20,15 +21,35 @@ title: 'Feature: Copia premi da sezione a sezione'
 
 ## 📝 Logica Tecnica
 
-Talvolta i premi sono numerosi e quasi uguali tra le sezionin dei concorsi, per cui vale la pena fare una copia dei premi da una section all'altra e in seguito andare a modificare i premi che vanno modificati. Obbligatorio che i codici premio abbiano al loro interno, meglio ancora come prefisso, il codice sezione. Es. VRA per un tema obbligato a patrocinio FIAF, premi VRA01 VRA02 VRA03, se copiati in una sezione Open M con codice BN diventeranno i premi BN01, BN02, BN03.
+Rispetto a `main-2026`, il branch introduce la copia dei premi tra sezioni dello stesso concorso, con un'azione dedicata e i relativi comandi nella pagina di gestione dei premi. Non è prevista la copia tra concorsi diversi.
 
-Si procede quindi a creare una Action `ApplyAwardFromSectionToSectionAction` che 
-sarà richiamata da un bottone alle section senza premi. L'uso consigliato sarà di assegnare i premi alla prima sezione dell'elenco, di usare nei codici premio il prefisso della sezione e di usare nomi di premi chiari ma condivisibil. Se a seguito della copia di dovessero cambiare tutti i nomi de premi si perderebbe il vantaggio della funzione.
+### Interfaccia
 
+La pagina `resources/views/livewire/organization/design/contest-award/listed.blade.php` mostra i premi del concorso raggruppati per sezione e rende visibili anche le sezioni senza premi. La sezione sorgente è la prima, nell'ordine restituito dalla relazione `contestSections`, che contiene almeno un premio attivo. Su ciascuna delle altre sezioni compare il pulsante **Copy Awards from ...**; il pulsante è disponibile anche se la sezione di destinazione ha già premi.
+
+Al click, `applyAwardFromFirstSection()` ricarica i dati, verifica sorgente e destinazione e invoca `App\\Actions\\Yapcp\\ApplyAwardFromSectionToSectionAction`. A operazione conclusa ricarica l'elenco e mostra un messaggio di conferma. Se non esiste una sorgente o la destinazione non è valida, non esegue la copia.
+
+### Comportamento dell'azione
+
+`ApplyAwardFromSectionToSectionAction::execute($toSection, $fromSection)`:
+
+- rifiuta sezioni appartenenti a concorsi diversi con `InvalidArgumentException`; la stessa sezione come sorgente e destinazione e una sorgente senza premi sono casi senza modifiche;
+- opera in una transazione e copia ogni premio della sorgente nella destinazione;
+- genera il codice sostituendo, senza distinzione tra maiuscole e minuscole, ogni occorrenza del codice sorgente nel `award_code` con il codice della destinazione (`str_ireplace`). Per esempio, `VRA01` diventa `BN01` se `VRA` è il codice sorgente e `BN` quello di destinazione;
+- copia `award_name` e `is_award`. Non trasferisce dal premio sorgente vincitore, opera, utente vincitore o citazione;
+- cerca i possibili duplicati nella destinazione usando il codice originale del premio sorgente. Se trova un record attivo lo salta; se trova un record eliminato logicamente lo ripristina e aggiorna concorso, sezione, codice trasformato, nome e tipo. In assenza di una corrispondenza crea un nuovo record.
+
+La ricerca dei duplicati usa quindi il codice sorgente prima della sostituzione, non il codice risultante: tenere conto di questa regola quando i codici di destinazione possono già esistere. In caso di ripristino vengono aggiornati solo i campi elencati; eventuali altri valori già presenti nel record ripristinato non sono azzerati dall'azione.
+
+L'uso consigliato è inserire i premi in una sezione sorgente, includere il codice di sezione nei codici premio (preferibilmente come prefisso) e usare nomi chiari e riutilizzabili. La copia non è vantaggiosa se in seguito occorre modificare la maggior parte dei nomi.
 
 ## 🗄️ Modifiche al Database
 
-Nessuna modifica necessaria al database
+Nessuna modifica allo schema e nessuna migrazione: l'azione usa i modelli e il soft delete già presenti per `ContestAward`.
+
+## 📚 Manuale e modifiche correlate
+
+Rispetto a `main-2026`, il manuale `docs/1.0/contest_design/award/add.md` aggiunge una sezione in inglese sulla copia di gruppi di premi e due immagini di esempio (`add_img03.png` e `add_img04.png`). È inoltre stato rimosso un `@endif` non corrispondente dal template `resources/views/livewire/organization/design/contest/modify-name.blade.php` ed è stata aggiornata la versione in `storage/app/private/version.json` da `2026.12.12` a `2026.12.14`.
 
 ## 👮‍♂️ Pre Merge check
 
@@ -41,4 +62,4 @@ Nessuna modifica necessaria al database
 
 ## 🚀 Note per il Deploy
 
-Niente di particolare, nessuna migrazione o azione speciale richiesta al deploy.
+Nessuna migrazione o azione speciale richiesta al deploy. È incluso l'aggiornamento della versione applicativa in `storage/app/private/version.json`.
