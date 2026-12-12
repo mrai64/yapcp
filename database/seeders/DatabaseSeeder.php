@@ -27,6 +27,7 @@ class DatabaseSeeder extends Seeder
             UserRolesRoleSetSeeder::class,
             UserRolesRoleContextSeeder::class,
             ContestsVoteRuleSetSeeder::class,
+            ContestCatalogPagesLayoutSetSeeder::class,
             //
             FederationSeeder::class,
             FederationSectionSeeder::class,
@@ -44,6 +45,5 @@ class DatabaseSeeder extends Seeder
             // ContestAwardSeeder::class,
             // ContestWorkSeeder::class,
             // ContestParticipantSeeder::class,
-        ]);
     }
 }
