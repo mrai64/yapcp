@@ -6,6 +6,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\ContestCatalogPage;
 use Illuminate\Database\Seeder;
 
 class ContestCatalogPageSeeder extends Seeder
@@ -15,6 +16,6 @@ class ContestCatalogPageSeeder extends Seeder
      */
     public function run(): void
     {
-        //
+        ContestCatalogPage::factory()->create();
     }
 }
