@@ -2,17 +2,21 @@
 
 namespace App\Policies;
 
+use App\Models\Contest;
 use App\Models\ContestCatalogPage;
+use App\Models\Organization;
 use App\Models\User;
 
 class ContestCatalogPagePolicy
 {
     /**
      * Determine whether the user can view any models.
+     *
+     * all can
      */
     public function viewAny(User $user): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -20,15 +24,27 @@ class ContestCatalogPagePolicy
      */
     public function view(User $user, ContestCatalogPage $contestCatalogPage): bool
     {
-        return false;
+        return true;
     }
 
     /**
      * Determine whether the user can create models.
+     *
+     * can: when user is member of organization who design and manage contest
+     *
+     * @param User $user
+     * @param Contest $contest
+     *
+     * use: $this->authorize('create', •[Contest::class, $this->contest]);
      */
-    public function create(User $user): bool
+    public function create(User $user, ?Contest $contest = null): bool
     {
-        return false;
+        // no admin
+
+        $organizationId = ($contest) ? $contest->organization_id : null;
+        $evaluate = ($organizationId && $user->isMemberOfOrganization($organizationId));
+        // Log
+        return $evaluate;
     }
 
     /**
@@ -36,7 +52,15 @@ class ContestCatalogPagePolicy
      */
     public function update(User $user, ContestCatalogPage $contestCatalogPage): bool
     {
-        return false;
+        // admin: can
+        if ($user->isAdmin()) {
+            return true;
+        }
+        //
+        $organizationId = $contestCatalogPage->contest->organization_id;
+        $evaluate = ($organizationId && $user->isMemberOfOrganization($organizationId));
+        // Log
+        return $evaluate;
     }
 
     /**
@@ -44,7 +68,15 @@ class ContestCatalogPagePolicy
      */
     public function delete(User $user, ContestCatalogPage $contestCatalogPage): bool
     {
-        return false;
+        // admin: can
+        if ($user->isAdmin()) {
+            return true;
+        }
+        //
+        $organizationId = $contestCatalogPage->contest->organization_id;
+        $evaluate = ($organizationId && $user->isMemberOfOrganization($organizationId));
+        // Log
+        return $evaluate;
     }
 
     /**
@@ -52,7 +84,15 @@ class ContestCatalogPagePolicy
      */
     public function restore(User $user, ContestCatalogPage $contestCatalogPage): bool
     {
-        return false;
+        // admin: can
+        if ($user->isAdmin()) {
+            return true;
+        }
+        //
+        $organizationId = $contestCatalogPage->contest->organization_id;
+        $evaluate = ($organizationId && $user->isMemberOfOrganization($organizationId));
+        // Log
+        return $evaluate;
     }
 
     /**
