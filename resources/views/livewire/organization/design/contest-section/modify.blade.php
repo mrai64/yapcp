@@ -142,13 +142,14 @@ new class () extends Component {
             $this->selectedSectionCode               = $contest_section->federationSection->code ?? '';
         } else {
             $this->contestSectionFederationId        = '';
-            $this->contestSectionFederationSectionId = '';
+            $this->contestSectionFederationSectionId = 0;
             $this->selectedFederationId              = '';
             $this->selectedSectionCode               = '';
         }
         $this->contestSectionCode                = $contest_section->code;
         $this->contestSectionNameEn              = $contest_section->name_en;
         // $this->contestSectionLocalLang = ...;
+        $this->contestSectionLocalLang           = $contest_section->name_local ?? '';
         $this->contestSectionSynopsis            = $contest_section->synopsis ?? '';
         $this->contestSectionFileFormats         = $contest_section->file_formats;
         $this->contestSectionMinWorks            = $contest_section->min_works;
