@@ -11,6 +11,8 @@ use App\Models\Contest;
 use App\Models\ContestAward;
 use App\Models\ContestSection;
 use App\Models\ContestCatalogPage;
+use App\Models\ContestCatalogPagesLayoutSet;
+use App\Models\Country;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -33,12 +35,34 @@ class ContestCatalogPageFactory extends Factory
         /** @var ContestAward $award */
         $award = $contest->contestAwards()->inRandomOrder()->first()
             ?? ContestAward::factory()->create(['contest_id' => $contest->id]);
-
+        /** @var ContestCatalogPagesLayoutSet $layoutType */
+        $layoutType = ContestCatalogPagesLayoutSet::factory()->create();
+        /** @var Country $countryId */
+        $countryId = Country::inRandomOrder()->first() ?? Country::factory()->create();
+        // payload
+        // country_id   char 3
+        // author_name  varchar 255
+        // title        varchar 255
+        // subtitle     varchar 255
+        // image_path   varchar 255
+        // description  test
         return [
             // id
             'contest_id'          => $contest->id,
             'contest_section_id'  => $section->id,
-
+            'contest-work_id'     => fake()->uuid(),
+            'contest_award_id'    => $award->id,
+            'page'                => fake()->randomNumber(999, false),
+            'layout_type'         => $layoutType->layout_type,
+            'country_id'          => $countryId->id,
+            'author_name'         => fake()->firstName() . ', ' . fake()->lastName(),
+            'title'               => fake()->sentence(8, true),
+            'subtitle'            => fake()->sentence(8, true),
+            'image_path'          => fake()->filePath(),
+            'description'         => fake()->sentence(22, true),
+            // created_at
+            // updated_at
+            // deleted_at
         ];
     }
 }

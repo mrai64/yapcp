@@ -12,25 +12,33 @@ return new class () extends Migration {
     {
         Schema::create('contest_catalog_pages', function (Blueprint $table) {
             $table->id(); // Bigint incrementale come PK ordinaria
-            $table->char('contest_id', 36)->charset('ascii')->collation('ascii_general_ci')
-                ->index()->comment('fk: contests.id');
-            $table->char('contest_section_id', 36)->charset('ascii')->collation('ascii_general_ci')
+            $table->char('contest_id', 36)
+                ->charset('ascii')->collation('ascii_general_ci')
+                ->index('contest_idx')
+                ->comment('fk: contests.id');
+            $table->char('contest_section_id', 36)
+                ->charset('ascii')->collation('ascii_general_ci')
                 ->nullable()
-                ->index()->comment('fk: contest_sections.id');
+                ->index('section_idx')
+                ->comment('fk: contest_sections.id');
 
             // Riferimenti opzionali alle fonti originali (per tracciabilità)
             $table->char('contest_work_id', 36)->charset('ascii')->collation('ascii_general_ci')
                 ->nullable()
-                ->index()->comment('fk: contest_works.id');
-            $table->char('contest_award_id', 36)->charset('ascii')->collation('ascii_general_ci')
+                ->index('contest_work_idx')
+                ->comment('fk: contest_works.id');
+            $table->char('contest_award_id', 36)
+                ->charset('ascii')->collation('ascii_general_ci')
                 ->nullable()
-                ->index()->comment('fk: contest_awards.id');
+                ->index('award_idx')
+                ->comment('fk: contest_awards.id');
 
             // Controllo sequenza stile PowerPoint
             $table->unsignedInteger('page')->default(0);
-            $table->char('layout_type', 16)
+            $table->char('layout_type', 24)
                 ->charset('ascii')->collation('ascii_general_ci')
-                ->index()->comment('fk: contest_catalog_pages_layout_sets.layout_type');
+                ->index('layout_idx')
+                ->comment('fk: contest_catalog_pages_layout_sets.layout_type');
             // es: 'cover', 'jury', 'section_intro', 'work_grid', 'award_full', 'best_author'
 
             // Dati congelati (Snapshot) per evitare rotture se l'utente cancella l'account
@@ -48,7 +56,8 @@ return new class () extends Migration {
             $table->dateTime('deleted_at')->nullable()->index();
             //
             $table->index(['contest_id', 'contest_section_id', 'country_id', 'author_name', 'title'], 'generate_idx');
-            $table->unique(['contest_id', 'page', 'id'], 'sequence_idx');
+            // was: $table->unique(['contest_id', 'page', 'id'], 'sequence_idx');
+            $table->unique(['contest_id', 'page'], 'sequence_idx');
             //
             $table->foreign(['country_id'])->references(['id'])->on('countries')
                 ->onUpdate('restrict')->onDelete('restrict');

@@ -18,8 +18,8 @@ class ContestCatalogPagesLayoutSetFactory extends Factory
     public function definition(): array
     {
         return [
-            'layout_type' => fake()->text(16),
-            'template_file_path' => fake()->text(),
+            'layout_type' => fake()->text(24),
+            'template_file_path' => fake()->site('docs'),
             'title_en' => fake()->text(),
         ];
     }
