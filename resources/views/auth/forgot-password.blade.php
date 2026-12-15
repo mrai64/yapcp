@@ -7,9 +7,6 @@
         <div class="mb-4 text-sm text-gray-600">
             {{ __('Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.') }}
             {{ __('For security reason we respond sent even if the address is not on our archive.') }}<br />
-            <x-yapcp.inline-link 
-                txt="Good password suggest" 
-                url="/docs/1.0/users/on_password" />
         </div>
 
         @session('status')
