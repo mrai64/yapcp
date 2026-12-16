@@ -53,7 +53,7 @@ class ContestCatalogPagesLayoutSetSeeder extends Seeder
         ContestCatalogPagesLayoutSet::factory()
             ->create([
                 'layout_type' => 'image-top-caption',
-                'template_file_path' => 'contests/_templates/image-centered.blade.php',
+                'template_file_path' => 'contests/_templates/image-top-caption.blade.php',
                 'title_en' => 'Image Admit Page',
                 ]);
         // Work layout / 3 - portrait left - image left, caption right
