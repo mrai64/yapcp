@@ -1,0 +1,331 @@
+<?php
+
+/**
+ * Build a set of web pages and fill
+ *
+ */
+
+namespace App\Jobs;
+
+use App\Models\Contest;
+use App\Models\ContestCatalogPage;
+use App\Models\ContestCatalogPagesLayoutSet;
+use App\Models\ContestWork;
+use Illuminate\Bus\Batchable;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Filesystem\FilesystemAdapter;
+use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+
+class WriteContestCatalogPagesJob implements ShouldQueue
+{
+    use Batchable;
+    use Dispatchable;
+    use InteractsWithQueue;
+    use Queueable;
+    use SerializesModels;
+
+    public int $timeout = 600; // 600 seconds 10 minutes
+
+    protected string $appCssPath = 'resources/catalog/css';
+
+    protected string $appJsPath = 'resources/catalog/js';
+
+    protected int $pageNumber = 1;
+
+    public function __construct(protected Contest $contest)
+    {
+    }
+
+    public function handle(): void
+    {
+        $jobName = class_basename($this);
+        Log::info($jobName . ' f:' . __FUNCTION__ . ' started');
+
+        $disk = Storage::disk('public');
+        $catalogDir = "contests/{$this->contest->id}/catalog";
+        $cssDir = "{$catalogDir}/css";
+        $jsDir = "{$catalogDir}/js";
+        $templateDir = "contests/{$this->contest->id}/_template";
+
+        try {
+            $this->contest->loadMissing('organization');
+
+            $this->ensureDirectoriesExist($disk, [$catalogDir, $cssDir, $jsDir, $templateDir]);
+
+            $this->copyAssetsIfEmpty($disk, base_path($this->appCssPath), $cssDir);
+            $this->copyAssetsIfEmpty($disk, base_path($this->appJsPath), $jsDir);
+
+            $layoutSets = ContestCatalogPagesLayoutSet::query()->get();
+            $this->copyLayoutTemplatesIfEmpty($disk, $layoutSets, $templateDir);
+            // cover
+            $this->writeBlankPage($disk, $layoutSets, $templateDir, $catalogDir);
+            $this->writeCompetitionCoverPage($disk, $layoutSets, $templateDir, $catalogDir);
+            $this->writeBlankPage($disk, $layoutSets, $templateDir, $catalogDir);
+            // for each section - loop
+            $sections = $this->contest->contestSections()
+                ->orderBy('code') // contest_sections.code
+                ->get();
+            foreach ($sections as $section) {
+                // pick all admit - awarded and not
+                $admittedWorks = ContestWork::query()
+                    ->where('contest_works.contest_id', $this->contest->id)
+                    ->where('contest_works.section_id', $section->id)
+                    ->where('contest_works.is_admit', '>', 0)
+                    ->join('user_contacts', 'contest_works.user_id', '=', 'user_contacts.id')
+                    ->select('contest_works.*')
+                    ->with(['userWork', 'userContact.country', 'contestAwards'])
+                    ->orderBy('user_contacts.country_id')
+                    ->orderBy('user_contacts.last_name')
+                    ->orderBy('user_contacts.first_name')
+                    ->orderBy('user_contacts.id')
+                    ->orderBy('contest_works.id')
+                    ->get();
+                //
+                foreach ($admittedWorks as $work) {
+                    // template choice
+                    // template apply
+                    $this->writeImagePage($disk, $layoutSets, $templateDir, $catalogDir, $work);
+                    # code...
+                } // foreach admitted work
+                // section is_admit with no prize
+                // section is_admit with prize, reverse award_code
+            } // foreach section
+            $this->writeBlankPage($disk, $layoutSets, $templateDir, $catalogDir);
+            // contest awards
+            $this->writeBlankPage($disk, $layoutSets, $templateDir, $catalogDir);
+            // cover
+        } catch (\Throwable $e) {
+            Log::error($jobName . ' f:' . __FUNCTION__ . " Error for contest_id: {$this->contest->id} - m:" . $e->getMessage());
+            throw $e;
+        }
+
+        Log::info($jobName . ' f:' . __FUNCTION__ . ' Good end');
+    }
+
+    /**
+     * @param  list<string>  $directories
+     */
+    protected function ensureDirectoriesExist(FilesystemAdapter $disk, array $directories): void
+    {
+        foreach ($directories as $directory) {
+            if (! $disk->directoryExists($directory) && ! $disk->makeDirectory($directory)) {
+                throw new \RuntimeException("Unable to create directory: {$directory}");
+            }
+        }
+    }
+
+    protected function copyAssetsIfEmpty(FilesystemAdapter $disk, string $sourceDir, string $targetDir): void
+    {
+        if ($disk->files($targetDir) !== []) {
+            return;
+        }
+
+        if (! File::isDirectory($sourceDir)) {
+            throw new \RuntimeException("Source directory missing: {$sourceDir}");
+        }
+
+        foreach (File::files($sourceDir) as $file) {
+            $disk->put(
+                "{$targetDir}/{$file->getFilename()}",
+                File::get($file->getPathname())
+            );
+        }
+    }
+
+    /**
+     * @param  Collection<int, ContestCatalogPagesLayoutSet>  $layoutSets
+     */
+    protected function copyLayoutTemplatesIfEmpty(FilesystemAdapter $disk, Collection $layoutSets, string $templateDir): void
+    {
+        if ($disk->files($templateDir) !== []) {
+            return;
+        }
+
+        foreach ($layoutSets as $layoutSet) {
+            $sourcePath = $this->resolveTemplateSourcePath($layoutSet->template_file_path);
+
+            if (! File::exists($sourcePath)) {
+                Log::warning(class_basename($this) . " missing template file for layout '{$layoutSet->layout_type}': {$sourcePath}");
+
+                continue;
+            }
+
+            $disk->put(
+                "{$templateDir}/" . basename($sourcePath),
+                File::get($sourcePath)
+            );
+        }
+    }
+
+    /**
+     * @param  Collection<int, ContestCatalogPagesLayoutSet>  $layoutSets
+     */
+    protected function writeBlankPage(
+        FilesystemAdapter $disk,
+        Collection $layoutSets,
+        string $templateDir,
+        string $catalogDir
+    ): void {
+        $blankLayout = $layoutSets->firstWhere('layout_type', 'blank');
+        $blankFilename = basename($blankLayout?->template_file_path ?: 'blank.part.html');
+        $blankHtml = $this->readContestTemplate($disk, "{$templateDir}/{$blankFilename}");
+
+        $this->writeCatalogPage(
+            disk: $disk,
+            layoutSets: $layoutSets,
+            templateDir: $templateDir,
+            catalogDir: $catalogDir,
+            contentHtml: $blankHtml,
+            pageAttributes: [
+                'layout_type' => $blankLayout?->layout_type ?? 'blank',
+                'title' => $blankLayout?->title_en ?? 'Empty Page - separator',
+            ],
+            // autoincrement assign pageNumber: 1,
+        );
+    }
+
+    /**
+     * @param  Collection<int, ContestCatalogPagesLayoutSet>  $layoutSets
+     */
+    protected function writeCompetitionCoverPage(
+        FilesystemAdapter $disk,
+        Collection $layoutSets,
+        string $templateDir,
+        string $catalogDir
+    ): void {
+        $coverLayout = $layoutSets->firstWhere('layout_type', 'competition-cover');
+        $coverFilename = basename($coverLayout?->template_file_path ?: 'competition-cover.part.html');
+        $coverTemplate = $this->readContestTemplate($disk, "{$templateDir}/{$coverFilename}");
+
+        $organization = $this->contest->organization;
+        $hasMark = filled($this->contest->contest_mark);
+        $subtitle = filled($this->contest->name_local) && $this->contest->name_local !== $this->contest->name_en
+            ? $this->contest->name_local
+            : null;
+        $year = $this->contest->day_1_opening?->format('Y') ?? $this->contest->day_7_catalogues?->format('Y');
+
+        $coverHtml = $this->renderTemplatePlaceholders($coverTemplate, [
+            'position' => 'left',
+            'imageSide' => 'right',
+            'logo' => $hasMark ? e($this->contest->contest_mark) : null,
+            'logoAlt' => $hasMark ? e($organization?->name ?: $this->contest->name_en ?: 'Logo') : null,
+            'eyebrow' => filled($this->contest->federation_list) ? e(trim($this->contest->federation_list)) : null,
+            'title' => filled($this->contest->name_en) ? e($this->contest->name_en) : null,
+            'subtitle' => $subtitle !== null ? e($subtitle) : null,
+            'year' => $year,
+            'organizer' => filled($organization?->name) ? e($organization->name) : null,
+            'footer' => filled($organization?->website) ? e($organization->website) : null,
+        ]);
+
+        $this->writeCatalogPage(
+            disk: $disk,
+            layoutSets: $layoutSets,
+            templateDir: $templateDir,
+            catalogDir: $catalogDir,
+            contentHtml: $coverHtml,
+            pageAttributes: [
+                'layout_type' => $coverLayout?->layout_type ?? 'competition-cover',
+                'country_id' => $this->contest->country_id,
+                'author_name' => $organization?->name,
+                'title' => $this->contest->name_en ?: ($coverLayout?->title_en ?? 'Cover Page'),
+                'subtitle' => $subtitle,
+                'image_path' => $hasMark ? $this->contest->contest_mark : null,
+            ],
+            // pageNumber: 2,
+        );
+    }
+
+    /**
+     * @param  Collection<int, ContestCatalogPagesLayoutSet>  $layoutSets
+     * @param  array<string, mixed>  $pageAttributes
+     */
+    protected function writeCatalogPage(
+        FilesystemAdapter $disk,
+        Collection $layoutSets,
+        string $templateDir,
+        string $catalogDir,
+        string $contentHtml,
+        array $pageAttributes,
+        ?int $pageNumber = null
+    ): void {
+        $baseLayout = $layoutSets->firstWhere('layout_type', '_base');
+        $baseFilename = basename($baseLayout?->template_file_path ?: '_base.part.html');
+        $baseHtml = $this->readContestTemplate($disk, "{$templateDir}/{$baseFilename}");
+        $resolvedPage = $pageNumber ?? $this->pageNumber++;
+
+        $renderedHtml = $this->renderTemplatePlaceholders($baseHtml, [
+            'locale' => e($this->contest->lang_local ?: app()->getLocale()),
+            'title' => e($this->contest->name_en ?: 'Catalogo fotografico'),
+            'catalogId' => $this->contest->id,
+            'content' => $contentHtml,
+        ]);
+
+        $disk->put("{$catalogDir}/{$resolvedPage}.html", $renderedHtml);
+
+        $catalogPage = ContestCatalogPage::withTrashed()->firstOrNew([
+            'contest_id' => $this->contest->id,
+            'page' => $resolvedPage,
+        ]);
+
+        $catalogPage->fill(array_merge([
+            'contest_section_id' => null,
+            'contest_work_id' => null,
+            'contest_award_id' => null,
+            'country_id' => null,
+            'author_name' => null,
+            'title' => null,
+            'subtitle' => null,
+            'image_path' => null,
+            'description' => null,
+        ], $pageAttributes));
+        $catalogPage->deleted_at = null;
+        $catalogPage->save();
+    }
+
+    protected function readContestTemplate(FilesystemAdapter $disk, string $path): string
+    {
+        if (! $disk->exists($path)) {
+            throw new \RuntimeException("Template missing in contest folder: {$path}");
+        }
+
+        return $disk->get($path);
+    }
+
+    protected function resolveTemplateSourcePath(string $templateFilePath): string
+    {
+        if (File::exists($templateFilePath)) {
+            return $templateFilePath;
+        }
+
+        return base_path($templateFilePath);
+    }
+
+    /**
+     * Replace remaining '[[ value ]]' as '<!-- value -->'
+     *
+     * @param  array<string, string|null>  $replacements
+     */
+    protected function renderTemplatePlaceholders(string $template, array $replacements): string
+    {
+        return (string) preg_replace_callback(
+            '/\[\[\s*([a-zA-Z0-9_]+)\s*\]\]/',
+            function (array $matches) use ($replacements): string {
+                $key = $matches[1];
+
+                if (! isset($replacements[$key]) || $replacements[$key] === '') {
+                    return str_replace(['[[', ']]'], ['<!--', '-->'], $matches[0]);
+                }
+
+                return $replacements[$key];
+            },
+            $template
+        );
+    }
+}
