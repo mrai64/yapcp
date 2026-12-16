@@ -14,11 +14,9 @@ return [
     */
 
     'reset' => 'Your password has been reset.',
-    // security warn: say 'address is valid' 'sent' => 'We have emailed your password reset link.',
-    'sent' => 'We have emailed your password reset link if that address is on our archive.',
+    'sent' => 'We have emailed your a password reset link, if present in our archives.', // for security reason we use the same msg    'sent' => 'We have emailed your password reset link.',
     'throttled' => 'Please wait before retrying.',
     'token' => 'This password reset token is invalid.',
-    // security warn: say 'address is in-valid' 'user' => "We can't find a user with that email address.",
-    'user' => 'We have emailed your password reset link if that address is on our archive.',
+    'user' => 'We have emailed your a password reset link, if present in our archives.', // for security reason we use the same msg    'user' => "We can't find a user with that email address.",
 
 ];

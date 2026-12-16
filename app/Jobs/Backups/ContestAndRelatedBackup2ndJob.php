@@ -129,8 +129,8 @@ class ContestAndRelatedBackup2ndJob implements ShouldQueue
         $contestsQuery = Contest::query()
            ->with([
                'contestSections',
-               'participants',
-               'waitings',
+               'contestParticipants',
+               'contestWaitings',
                'contestWorks',
            ])
            ->orderBy('created_at', 'desc');
@@ -147,8 +147,8 @@ class ContestAndRelatedBackup2ndJob implements ShouldQueue
         if ($this->backupSince) {
             $contestsQuery->where(function ($q) {
                 $q->where('updated_at', '>=', $this->backupSince)
-                 ->orWhereHas('participants', fn($p) => $p->where('updated_at', '>=', $this->backupSince))
-                 ->orWhereHas('waitings', fn($w) => $w->where('updated_at', '>=', $this->backupSince))
+                 ->orWhereHas('contestParticipants', fn($p) => $p->where('updated_at', '>=', $this->backupSince))
+                 ->orWhereHas('contestWaitings', fn($w) => $w->where('updated_at', '>=', $this->backupSince))
                  ->orWhereHas('contestWorks', fn($cw) => $cw->where('updated_at', '>=', $this->backupSince))
                  ->orWhereHas('contestSections.contestJuries', fn($j) => $j->where('updated_at', '>=', $this->backupSince))
                  ->orWhereHas('contestSections', fn($s) => $s->where('updated_at', '>=', $this->backupSince));
@@ -184,7 +184,7 @@ class ContestAndRelatedBackup2ndJob implements ShouldQueue
            'contest_name'  => $contest->name_en,
 
            // ContestParticipant - Livello Contest
-           'participants' => $contest->participants->map(fn($participant) => [
+           'contestParticipants' => $contest->contestParticipants->map(fn($participant) => [
                 'id'                      => $participant->id,
                 'contest_id'              => $participant->contest_id,
                 'user_contact_id'         => $participant->user_contact_id,
@@ -195,7 +195,7 @@ class ContestAndRelatedBackup2ndJob implements ShouldQueue
             ])->toArray(),
 
            // ContestWaiting - Livello Contest
-           'waitings' => $contest->contestWaitings->map(fn($waiting) => [
+           'contestWaitings' => $contest->contestWaitings->map(fn($waiting) => [
                 'id'                      => $waiting->id,
                 'contest_id'              => $waiting->contest_id,
                 'section_id'              => $waiting->section_id,

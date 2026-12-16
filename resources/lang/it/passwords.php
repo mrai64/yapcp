@@ -14,9 +14,9 @@ return [
     */
 
     'reset' => 'La vostra password è stata resettata.',
-    'sent' => 'Vi abbiamo inviato un link per il reset della password via email.',
+    'sent' => 'Vi abbiamo inviato un link per il reset della password via email, se il vostro indirizzo è nei nostri archivi.',
     'throttled' => 'Dovreste attendere prima di ritentare.',
     'token' => 'Questo gettone di convalida per cambiare la password non va bene.',
-    'user' => 'Non abbiamo un utente registrato con questo indirizzo email.',
+    'user' => 'Vi abbiamo inviato un link per il reset della password via email, se il vostro indirizzo è nei nostri archivi.',
 
 ];
