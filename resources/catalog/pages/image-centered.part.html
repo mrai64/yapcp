@@ -1,7 +1,16 @@
 <!-- @extends('catalog.layouts.base') -->
-
+<!-- This is the image centred with figcaption on author and image title -->
 <!-- @section('content') -->
 <figure class="image-centered">
-    <img class="image-centered__image" src="[[ image ]]" alt="[[ alt ]]" />
+    <img
+        class="image-centered__image"
+        src="[[ imageUrl ]]"
+        alt="[[ imageTitle ]]"
+    />
+    <hr />
+    <figcaption>
+        [[ author ]]<br />
+        [[ imageTitle ]]
+    </figcaption>
 </figure>
 <!-- @endsection -->

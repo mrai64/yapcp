@@ -324,16 +324,19 @@ class WriteContestCatalogPagesJob implements ShouldQueue
                 break;
         }
 
-        $imageFilename = basename($imageLayout?->template_file_path ?: 'blank.part.html');
-        $imageHtml = $this->readContestTemplate($disk, "{$templateDir}/{$imageFilename}");
+        $imageTemplate = basename($imageLayout?->template_file_path ?: 'blank.part.html');
+        $imageHtml = $this->readContestTemplate($disk, "{$templateDir}/{$imageTemplate}");
+
         $imageUrl = Storage::disk('public')->url("contests/{$work->contest_id}/{$work->section_id}/{$work->id}.{$work->extension}");
         $imageUrl = str_ireplace('http://', 'https://', $imageUrl);
+
         $renderedImageHtml = $this->renderTemplatePlaceholders(
             template: $imageHtml,
             replacements: [
-                'image'  => $imageUrl,
-                'title'       => $work->userWork->title_en ?? '...',
-                'author'      => $work->userContact->country->flag_code . ' ' . $work->userContact->last_name
+                'imageUrl'    => $imageUrl,
+                'imageTitle'  => $work->userWork->title_en ?? '...',
+                // country flag, space, lastname, firstname / city
+                'author'      => $work->userContact->country->flag_code . ' &nbsp; ' . $work->userContact->last_name
                     . ' ' . $work->userContact->first_name . ' / ' . $work->userContact->city,
                 'caption'     => 'caption',
                 'metadata'    => 'metadata',
@@ -355,7 +358,7 @@ class WriteContestCatalogPagesJob implements ShouldQueue
                 'author'      => $work->userContact->country->flag_code . ' ' . $work->userContact->last_name . ' ' . $work->userContact->first_name . ' / ' . $work->userContact->city,
                 'title'       => $imageLayout?->title_en ?? '...',
                 'subtitle'    => '',
-                'image_path'  => $imageFilename,
+                'image_path'  => $imageTemplate,
                 'alt' => '',
                 'description' => '',
                 'caption'     => 'caption',
