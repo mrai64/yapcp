@@ -21,6 +21,7 @@ use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
@@ -106,6 +107,9 @@ class WriteContestCatalogPagesJob implements ShouldQueue
             // contest awards
             $this->writeBlankPage($disk, $layoutSets, $templateDir, $catalogDir);
             // cover
+            //
+            $this->writeViewerIndexPage($disk, $layoutSets, $templateDir, $catalogDir);
+            //
         } catch (\Throwable $e) {
             Log::error($jobName . ' f:' . __FUNCTION__ . ' l:' . __LINE__ . " Error for contest_id: {$this->contest->id}");
             Log::error($jobName . ' f:' . __FUNCTION__ . ' l:' . __LINE__ . " Error msg:" . $e->getMessage());
@@ -369,6 +373,37 @@ class WriteContestCatalogPagesJob implements ShouldQueue
             // autoincrement assign pageNumber: 1,
         );
     }
+
+    /**
+     * @param  Collection<int, ContestCatalogPagesLayoutSet>  $layoutSets
+     */
+    protected function writeViewerIndexPage(
+        FilesystemAdapter $disk,
+        Collection $layoutSets,
+        string $templateDir,
+        string $catalogDir
+    ): void {
+        $viewerLayout = $layoutSets->firstWhere('layout_type', '_viewer');
+        $viewerFilename = basename($viewerLayout?->template_file_path ?: '_viewer.part.html');
+        $viewerTemplate = $this->readContestTemplate($disk, "{$templateDir}/{$viewerFilename}");
+
+        $viewerHtml = $this->renderTemplatePlaceholders($viewerTemplate, [
+            'locale' => e($this->contest->lang_local ?: app()->getLocale()),
+            'title' => e($this->contest->name_en ?: 'Catalogo fotografico'),
+            'viewerCss' => 'css/viewer.css',
+            'viewerJs' => 'js/catalog-viewer.js',
+        ]);
+        $pages = array_map(
+            static fn (int $page): string => "{$page}.html",
+            range(1, $this->pageNumber - 1)
+        );
+
+        $disk->put(
+            "{$catalogDir}/index.html",
+            Blade::render($viewerHtml, ['pages' => $pages])
+        );
+    }
+
 
     protected function readContestTemplate(FilesystemAdapter $disk, string $path): string
     {
