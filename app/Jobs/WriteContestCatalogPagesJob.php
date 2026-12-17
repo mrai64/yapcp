@@ -91,16 +91,18 @@ class WriteContestCatalogPagesJob implements ShouldQueue
                     ->orderBy('contest_works.id')
                     ->get();
                 //
+                // section is_admit with no prize
                 foreach ($admittedWorks as $work) {
                     // template choice
                     // template apply
                     $this->writeImagePage($disk, $layoutSets, $templateDir, $catalogDir, $work);
                     # code...
                 } // foreach admitted work
-                // section is_admit with no prize
+                $this->writeBlankPage($disk, $layoutSets, $templateDir, $catalogDir);
+                //
                 // section is_admit with prize, reverse award_code
+                $this->writeBlankPage($disk, $layoutSets, $templateDir, $catalogDir);
             } // foreach section
-            $this->writeBlankPage($disk, $layoutSets, $templateDir, $catalogDir);
             // contest awards
             $this->writeBlankPage($disk, $layoutSets, $templateDir, $catalogDir);
             // cover
@@ -352,7 +354,7 @@ class WriteContestCatalogPagesJob implements ShouldQueue
             pageAttributes: [
                 'contest_section_id' => $work->section_id,
                 'contest_work_id'    => $work->id,
-                // 'contest_award_id'   => $work?->contestAwards->id ?? '',
+                'contest_award_id' => $work->contestAwards->first()?->id,
                 'layout_type' => $imageLayout?->layout_type ?? 'blank',
                 'country_id'  => $work->country_id,
                 'author'      => $work->userContact->country->flag_code . ' ' . $work->userContact->last_name . ' ' . $work->userContact->first_name . ' / ' . $work->userContact->city,
