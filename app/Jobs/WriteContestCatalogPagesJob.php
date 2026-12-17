@@ -110,7 +110,7 @@ class WriteContestCatalogPagesJob implements ShouldQueue
             throw $e;
         }
 
-        Log::info($jobName . ' f:' . __FUNCTION__ . ' Good end');
+        Log::info($jobName . ' f:' . __FUNCTION__ . ' l:' . __LINE__ .  ' Good end');
     }
 
     /**
@@ -326,14 +326,26 @@ class WriteContestCatalogPagesJob implements ShouldQueue
 
         $imageFilename = basename($imageLayout?->template_file_path ?: 'blank.part.html');
         $imageHtml = $this->readContestTemplate($disk, "{$templateDir}/{$imageFilename}");
-        $imageUrl = Storage::disk('public')->url("contests/{$work->contest_id}/{$work->id}.{$work->extension}");
+        $imageUrl = Storage::disk('public')->url("contests/{$work->contest_id}/{$work->section_id}/{$work->id}.{$work->extension}");
+        $imageUrl = str_ireplace('http://', 'https://', $imageUrl);
+        $renderedImageHtml = $this->renderTemplatePlaceholders(
+            template: $imageHtml,
+            replacements: [
+                'image'  => $imageUrl,
+                'title'       => $work->userWork->title_en ?? '...',
+                'author'      => $work->userContact->country->flag_code . ' ' . $work->userContact->last_name
+                    . ' ' . $work->userContact->first_name . ' / ' . $work->userContact->city,
+                'caption'     => 'caption',
+                'metadata'    => 'metadata',
+            ]
+        );
 
         $this->writeCatalogPage(
             disk: $disk,
             layoutSets: $layoutSets,
             templateDir: $templateDir,
             catalogDir: $catalogDir,
-            contentHtml: $imageHtml,
+            contentHtml: $renderedImageHtml,
             pageAttributes: [
                 'contest_section_id' => $work->section_id,
                 'contest_work_id'    => $work->id,
@@ -344,7 +356,6 @@ class WriteContestCatalogPagesJob implements ShouldQueue
                 'title'       => $imageLayout?->title_en ?? '...',
                 'subtitle'    => '',
                 'image_path'  => $imageFilename,
-                'image'  => $imageUrl,
                 'alt' => '',
                 'description' => '',
                 'caption'     => 'caption',
