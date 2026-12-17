@@ -3,6 +3,8 @@
 /**
  * Build a set of web pages and fill
  *
+ *
+ *
  */
 
 namespace App\Jobs;
@@ -62,7 +64,7 @@ class WriteContestCatalogPagesJob implements ShouldQueue
             $this->copyAssetsIfEmpty($disk, base_path($this->appCssPath), $cssDir);
             $this->copyAssetsIfEmpty($disk, base_path($this->appJsPath), $jsDir);
 
-            $layoutSets = ContestCatalogPagesLayoutSet::query()->get();
+            $layoutSets = ContestCatalogPagesLayoutSet::query()->get(); // all
             $this->copyLayoutTemplatesIfEmpty($disk, $layoutSets, $templateDir);
             // cover
             $this->writeBlankPage($disk, $layoutSets, $templateDir, $catalogDir);
@@ -73,6 +75,7 @@ class WriteContestCatalogPagesJob implements ShouldQueue
                 ->orderBy('code') // contest_sections.code
                 ->get();
             foreach ($sections as $section) {
+                Log::info($jobName . ' f:' . __FUNCTION__ . ' l:' . __LINE__ . json_encode($section));
                 // pick all admit - awarded and not
                 $admittedWorks = ContestWork::query()
                     ->where('contest_works.contest_id', $this->contest->id)
@@ -102,7 +105,8 @@ class WriteContestCatalogPagesJob implements ShouldQueue
             $this->writeBlankPage($disk, $layoutSets, $templateDir, $catalogDir);
             // cover
         } catch (\Throwable $e) {
-            Log::error($jobName . ' f:' . __FUNCTION__ . " Error for contest_id: {$this->contest->id} - m:" . $e->getMessage());
+            Log::error($jobName . ' f:' . __FUNCTION__ . ' l:' . __LINE__ . " Error for contest_id: {$this->contest->id}");
+            Log::error($jobName . ' f:' . __FUNCTION__ . ' l:' . __LINE__ . " Error msg:" . $e->getMessage());
             throw $e;
         }
 
@@ -287,6 +291,67 @@ class WriteContestCatalogPagesJob implements ShouldQueue
         ], $pageAttributes));
         $catalogPage->deleted_at = null;
         $catalogPage->save();
+    }
+
+    /**
+     * @param  Collection<int, ContestCatalogPagesLayoutSet>  $layoutSets
+     */
+    protected function writeImagePage(
+        FilesystemAdapter $disk,
+        Collection $layoutSets,
+        string $templateDir,
+        string $catalogDir,
+        ContestWork $work,
+        ?string $position = null
+    ): void {
+        // position default
+        $position = in_array($position ?? 'centered', ['left', 'centered', 'right'], true)
+            ? ($position ?? 'centered')
+            : 'centered';
+
+        switch ($position) {
+            case 'left':
+                $imageLayout = $layoutSets->firstWhere('layout_type', 'image-left-caption');
+                break;
+
+            case 'right':
+                $imageLayout = $layoutSets->firstWhere('layout_type', 'image-right-caption');
+                break;
+
+            default:
+                // image, alt, author, caption, metadata
+                $imageLayout = $layoutSets->firstWhere('layout_type', 'image-centered');
+                break;
+        }
+
+        $imageFilename = basename($imageLayout?->template_file_path ?: 'blank.part.html');
+        $imageHtml = $this->readContestTemplate($disk, "{$templateDir}/{$imageFilename}");
+        $imageUrl = Storage::disk('public')->url("contests/{$work->contest_id}/{$work->id}.{$work->extension}");
+
+        $this->writeCatalogPage(
+            disk: $disk,
+            layoutSets: $layoutSets,
+            templateDir: $templateDir,
+            catalogDir: $catalogDir,
+            contentHtml: $imageHtml,
+            pageAttributes: [
+                'contest_section_id' => $work->section_id,
+                'contest_work_id'    => $work->id,
+                // 'contest_award_id'   => $work?->contestAwards->id ?? '',
+                'layout_type' => $imageLayout?->layout_type ?? 'blank',
+                'country_id'  => $work->country_id,
+                'author'      => $work->userContact->country->flag_code . ' ' . $work->userContact->last_name . ' ' . $work->userContact->first_name . ' / ' . $work->userContact->city,
+                'title'       => $imageLayout?->title_en ?? '...',
+                'subtitle'    => '',
+                'image_path'  => $imageFilename,
+                'image'  => $imageUrl,
+                'alt' => '',
+                'description' => '',
+                'caption'     => 'caption',
+                'metadata'    => 'metadata',
+            ],
+            // autoincrement assign pageNumber: 1,
+        );
     }
 
     protected function readContestTemplate(FilesystemAdapter $disk, string $path): string
