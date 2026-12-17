@@ -83,7 +83,7 @@ new class extends Component {
         $validated['contestId']    = $this->contestId;
         $validated['userContact']  = UserContact::findOrFail($this->userId);
         $validated['userWork']     = UserWork::findOrFail($this->userWorkId);
-        $validated['extension']    = $validated['userWork']->file_format;
+        // $validated['extension']    = $validated['userWork']->file_format;
         // all or nothing
         DB::transaction(function () use ($validated) {
             // incremental if unassigned
@@ -115,7 +115,7 @@ new class extends Component {
                     'section_id'         => $validated['sectionId'],
                     'portfolio_sequence' => $validated['portfolioSequence'],
                     'country_id'         => $validated['userContact']->country_id,
-                    'extension'          => $validated['extension'],
+                    'extension'          => $validated['userWork']->file_format,
                     'is_admit'           => false, // explicit default
                 ]);
             } else {
@@ -126,7 +126,7 @@ new class extends Component {
                     'portfolio_sequence' => $validated['portfolioSequence'],
                     'user_work_id'       => $validated['userWorkId'],
                     'country_id'         => $validated['userContact']->country_id,
-                    'extension'          => $validated['extension'],
+                    'extension'          => $validated['userWork']->file_format,
                     'is_admit'           => false, // explicit default
                 ]);
             }
