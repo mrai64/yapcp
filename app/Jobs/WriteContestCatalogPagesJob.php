@@ -1,9 +1,8 @@
 <?php
 
 /**
- * Build a set of web pages and fill
- *
- *
+ * Build a Catalog as a set of web pages filled with
+ *   Contest, ContestWork, ContestAward, UserContact and other data.
  *
  */
 
@@ -12,6 +11,7 @@ namespace App\Jobs;
 use App\Models\Contest;
 use App\Models\ContestCatalogPage;
 use App\Models\ContestCatalogPagesLayoutSet;
+use App\Models\ContestSection;
 use App\Models\ContestWork;
 use Illuminate\Bus\Batchable;
 use Illuminate\Bus\Queueable;
@@ -48,8 +48,7 @@ class WriteContestCatalogPagesJob implements ShouldQueue
 
     public function handle(): void
     {
-        $jobName = class_basename($this);
-        Log::info($jobName . ' f:' . __FUNCTION__ . ' started');
+        Log::info(class_basename($this) . ' f:' . __FUNCTION__ . ' started');
 
         $disk = Storage::disk('public');
         $catalogDir = "contests/{$this->contest->id}/catalog";
@@ -76,7 +75,8 @@ class WriteContestCatalogPagesJob implements ShouldQueue
                 ->orderBy('code') // contest_sections.code
                 ->get();
             foreach ($sections as $section) {
-                Log::info($jobName . ' f:' . __FUNCTION__ . ' l:' . __LINE__ . json_encode($section));
+                Log::info(class_basename($this) . ' f:' . __FUNCTION__ . ' l:' . __LINE__ . ' start section: ' . $section->code . ':' . $section->name_en);
+                $this->writeSectionCoverPage($disk, $layoutSets, $templateDir, $catalogDir, $section);
                 // pick all admit - awarded and not
                 $admittedWorks = ContestWork::query()
                     ->where('contest_works.contest_id', $this->contest->id)
@@ -111,12 +111,19 @@ class WriteContestCatalogPagesJob implements ShouldQueue
             $this->writeViewerIndexPage($disk, $layoutSets, $templateDir, $catalogDir);
             //
         } catch (\Throwable $e) {
-            Log::error($jobName . ' f:' . __FUNCTION__ . ' l:' . __LINE__ . " Error for contest_id: {$this->contest->id}");
-            Log::error($jobName . ' f:' . __FUNCTION__ . ' l:' . __LINE__ . " Error msg:" . $e->getMessage());
+            Log::error(class_basename($this) . ' f:' . __FUNCTION__ . ' l:' . __LINE__ . " Error for contest_id: {$this->contest->id}");
+            Log::error(class_basename($this) . ' f:' . __FUNCTION__ . ' l:' . __LINE__ . " Error msg:" . $e->getMessage(), [
+                'file'     => $e->getFile(),
+                'line'     => $e->getLine(),
+                'code'     => $e->getCode(),
+                'class'    => $e::class,
+                'previous' => $e->getPrevious()?->getMessage(),
+                'trace'    => $e->getTraceAsString(),
+            ]);
             throw $e;
         }
 
-        Log::info($jobName . ' f:' . __FUNCTION__ . ' l:' . __LINE__ .  ' Good end');
+        Log::info(class_basename($this) . ' f:' . __FUNCTION__ . ' l:' . __LINE__ .  ' Good end');
     }
 
     /**
@@ -247,8 +254,84 @@ class WriteContestCatalogPagesJob implements ShouldQueue
                 'title' => $this->contest->name_en ?: ($coverLayout?->title_en ?? 'Cover Page'),
                 'subtitle' => $subtitle,
                 'image_path' => $hasMark ? $this->contest->contest_mark : null,
-            ],
-            // pageNumber: 2,
+            ]
+        );
+    }
+
+    /**
+     * Write a SectionCover Page
+     *
+     * @param FilesystemAdapter $disk
+     * @param Collection $layoutSets
+     * @param string $templateDir
+     * @param string $catalogDir
+     * @param ContestSection $section
+     * @param integer|null $pageNumber
+     * @return void
+     */
+    protected function writeSectionCoverPage(
+        FilesystemAdapter $disk,
+        Collection $layoutSets,
+        string $templateDir,
+        string $catalogDir,
+        ContestSection $section,
+        ?int $pageNumber = null
+    ): void {
+        // layout
+        $baseLayout = $layoutSets->firstWhere('layout_type', '_base');
+        $baseFilename = basename($baseLayout?->template_file_path ?: '_base.part.html');
+        $baseHtml = $this->readContestTemplate($disk, "{$templateDir}/{$baseFilename}");
+        Log::info(class_basename($this) . ' f:' . __FUNCTION__ . ' l:' . __LINE__ . ' start section: ' . $section->code . ':' . $section->name_en);
+
+        $contestMarkUrl = $this->contest?->contest_mark;
+        $organizationMarkUrl = ''; // $this->contest->organization->
+        $organizationMarkAlt = '';
+
+        $renderedHtml = $this->renderTemplatePlaceholders(
+            template: $baseHtml,
+            replacements: [
+                'locale' => e($this->contest->lang_local ?: app()->getLocale()),
+                'title' => e($this->contest->name_en ?: 'Catalogo fotografico'),
+                'catalogId' => $this->contest->id,
+                // 'content' => $contentHtml,
+                // template section-cover ask for
+                'position' => 'left', //                      1. position ( 'left' | 'center' | 'right') fallback: 'left'
+                'imageSide' => 'right', //                    2. imageSide ( ' right' | 'left' | 'background' ) fallback: right
+                'image' => $contestMarkUrl, //                3. image (url pointing to contest logo, contest cover image )
+                'imageAlt' => '', //
+                'logo' => $organizationMarkUrl, //            4. logo (url pointing to organization mark )
+                'logoAlt' => $organizationMarkAlt, //         5. logoAlt (text explaining logo )
+                'eyebrow' => $section->synopsis, //           6. eyebrow (letteralmente sopracciglio, ma qui accompagna il logo)
+                'sectionLabel' => $section->code, //          7. sectionLabel (questo potrebbe essere un codice della sezione )
+                'sectionTitle' => $section->name_en, //       8. sectionTitle (una riga che descrive la sezione tema)
+                'sectionSubtitle' => $section->name_local, // 9. sectionSubtitle (legato al precedente)
+
+                'footer' => '',
+            ]
+        );
+        Log::info(class_basename($this) . ' f:' . __FUNCTION__ . ' l:' . __LINE__ . ' start section: ' . $section->code . ':' . $section->name_en);
+
+        $this->writeCatalogPage(
+            disk: $disk,
+            layoutSets: $layoutSets,
+            templateDir: $templateDir,
+            catalogDir: $catalogDir,
+            contentHtml: $renderedHtml,
+            pageAttributes: [
+                'layout_type' => $coverLayout?->layout_type ?? 'section-cover',
+                // template section-cover ask for
+                'position' => 'left',
+                'imageSide' => 'right',
+                'image' => $contestMarkUrl,
+                'imageAlt' => '',
+                'logo' => $organizationMarkUrl,
+                'logoAlt' => $organizationMarkAlt,
+                'eyebrow' => $section->synopsis,
+                'sectionLabel' => $section->code,
+                'sectionTitle' => $section->name_en,
+                'sectionSubtitle' => $section->name_local,
+                'footer' => '',
+            ]
         );
     }
 
@@ -269,6 +352,7 @@ class WriteContestCatalogPagesJob implements ShouldQueue
         $baseFilename = basename($baseLayout?->template_file_path ?: '_base.part.html');
         $baseHtml = $this->readContestTemplate($disk, "{$templateDir}/{$baseFilename}");
         $resolvedPage = $pageNumber ?? $this->pageNumber++;
+        Log::info(class_basename($this) . ' f:' . __FUNCTION__ . ' l:' . __LINE__ . ' page:' . $resolvedPage);
 
         $renderedHtml = $this->renderTemplatePlaceholders($baseHtml, [
             'locale' => e($this->contest->lang_local ?: app()->getLocale()),
@@ -310,6 +394,7 @@ class WriteContestCatalogPagesJob implements ShouldQueue
         ContestWork $work,
         ?string $position = null
     ): void {
+
         // position default
         $position = in_array($position ?? 'centered', ['left', 'centered', 'right'], true)
             ? ($position ?? 'centered')
@@ -403,7 +488,6 @@ class WriteContestCatalogPagesJob implements ShouldQueue
             Blade::render($viewerHtml, ['pages' => $pages])
         );
     }
-
 
     protected function readContestTemplate(FilesystemAdapter $disk, string $path): string
     {
