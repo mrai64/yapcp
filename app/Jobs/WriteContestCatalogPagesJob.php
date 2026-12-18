@@ -106,9 +106,15 @@ class WriteContestCatalogPagesJob implements ShouldQueue
             } // foreach section
             // contest awards
             $this->writeBlankPage($disk, $layoutSets, $templateDir, $catalogDir);
-            // cover
             //
+            // index page
             $this->writeViewerIndexPage($disk, $layoutSets, $templateDir, $catalogDir);
+            //
+            // Contest Catalog link
+            $indexPageUrl = Storage::disk('public')->url("contests/{$work->contest_id}/catalog/index.html");
+            $indexPageUrl = str_ireplace('http://', 'https://', $indexPageUrl);
+            $this->contest->url_4_catalogue          = $indexPageUrl;
+            $this->contest->save();
             //
         } catch (\Throwable $e) {
             Log::error(class_basename($this) . ' f:' . __FUNCTION__ . ' l:' . __LINE__ . " Error for contest_id: {$this->contest->id}");
@@ -278,8 +284,8 @@ class WriteContestCatalogPagesJob implements ShouldQueue
         ?int $pageNumber = null
     ): void {
         // layout
-        $baseLayout = $layoutSets->firstWhere('layout_type', '_base');
-        $baseFilename = basename($baseLayout?->template_file_path ?: '_base.part.html');
+        $baseLayout = $layoutSets->firstWhere('layout_type', 'section-cover');
+        $baseFilename = basename($baseLayout?->template_file_path ?: 'section-cover.part.html');
         $baseHtml = $this->readContestTemplate($disk, "{$templateDir}/{$baseFilename}");
         Log::info(class_basename($this) . ' f:' . __FUNCTION__ . ' l:' . __LINE__ . ' start section: ' . $section->code . ':' . $section->name_en);
 
@@ -318,7 +324,7 @@ class WriteContestCatalogPagesJob implements ShouldQueue
             catalogDir: $catalogDir,
             contentHtml: $renderedHtml,
             pageAttributes: [
-                'layout_type' => $coverLayout?->layout_type ?? 'section-cover',
+                'layout_type' => $baseLayout?->layout_type ?? 'section-cover',
                 // template section-cover ask for
                 'position' => 'left',
                 'imageSide' => 'right',

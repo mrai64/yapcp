@@ -193,8 +193,8 @@ new class extends Component {
                                 url="{{ route('user.contest.participant-board', ['contest' => $contest]) }}" />
                             @endif
                             <x-yapcp.inline-link 
-                                txt="Catalogues" 
-                                url="#" />
+                                txt="Catalog" 
+                                url="{{ $contest->url_4_catalogue }}" />
                         </dd>
                     </div>
                     @endforeach
