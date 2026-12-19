@@ -503,6 +503,7 @@ class WriteContestCatalogPagesJob implements ShouldQueue
                 'author'        => $awardWinner->country->flag_code . ' &nbsp; '
                     . $awardWinner->last_name . ', ' . $awardWinner->first_name
                     . ' / ' . $awardWinner->city,
+                'awardTitle'         => $awardWork->userWork->title_en,
                 'citation'      => $award?->citation,
                 'metadata'      => 'metadata',
             ]

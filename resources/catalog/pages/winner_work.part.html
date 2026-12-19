@@ -1,18 +1,19 @@
 <!-- @extends('catalog.layouts.base') -->
 <!-- winner_work.part.html -->
-<article class="image-left-caption">
-    <figure class="image-left-caption__figure">
+<article class="image-top-caption">
+    <figure class="image-top-caption__figure">
         <img
-            class="image-left-caption__image"
+            class="image-top-caption__image"
             src="[[ awardUrl ]]"
             alt="winner of [[ awardName ]]"
         />
     </figure>
 
-    <footer class="caption caption--side">
-        <p class="caption__author">[[ awardName ]]</p>
-        <p class="caption__author">[[ author ]]</p>
+    <figcaption class="caption caption--bottom">
+        <h4 class="caption__author">[[ awardName ]]</h4>
+        <h2 class="caption__author">[[ author ]]</h2>
+        <h4 class="caption__author">[[ awardTitle ]]</h4>
         <p class="caption__text">[[ citation ]]</p>
         <p class="caption__metadata">[[ metadata ]]</p>
-    </footer>
+    </figcaption>
 </article>
