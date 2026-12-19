@@ -9,6 +9,7 @@
 namespace App\Jobs;
 
 use App\Models\Contest;
+use App\Models\ContestAward;
 use App\Models\ContestCatalogPage;
 use App\Models\ContestCatalogPagesLayoutSet;
 use App\Models\ContestSection;
@@ -101,7 +102,15 @@ class WriteContestCatalogPagesJob implements ShouldQueue
                 } // foreach admitted work
                 $this->writeBlankPage($disk, $layoutSets, $templateDir, $catalogDir);
                 //
-                // section is_admit with prize, reverse award_code
+                // section awards, reverse award_code
+                $sectionAwarded = ContestAward::query()
+                    ->where('section_id', $section->id)
+                    ->where('contest_id', $this->contest->id)
+                    ->orderByDesc('award_code')
+                    ->get();
+                foreach ($sectionAwarded as $sectionAward) {
+                    $this->writeAwardWorkPage($disk, $layoutSets, $templateDir, $catalogDir, $sectionAward);
+                }
                 $this->writeBlankPage($disk, $layoutSets, $templateDir, $catalogDir);
             } // foreach section
             // contest awards
@@ -460,6 +469,60 @@ class WriteContestCatalogPagesJob implements ShouldQueue
                 'description' => '',
                 'caption'     => 'caption',
                 'metadata'    => 'metadata',
+            ],
+            // autoincrement assign pageNumber: 1,
+        );
+    }
+
+    protected function writeAwardWorkPage(
+        FilesystemAdapter $disk,
+        Collection $layoutSets,
+        string $templateDir,
+        string $catalogDir,
+        ContestAward $award
+    ): void {
+        Log::info(class_basename($this) . ' f:' . __FUNCTION__ . ' l:' . __LINE__ . ' award:' . $award->award_code . ' ' . $award->award_name);
+        $awardWorkLayout = $layoutSets->firstWhere('layout_type', 'winner_work');
+        $awardWorkTemplate = basename($awardWorkLayout?->template_file_path ?: 'winner_work.part.html');
+        $awardWorkHtml     = $this->readContestTemplate($disk, "{$templateDir}/{$awardWorkTemplate}");
+        $awardWork = $award->contestWork;
+        $awardWinner = $award->contestWork->userContact;
+        // imageUrl
+        $awardUrl = Storage::disk('public')->url("contests/{$awardWork->contest_id}/{$awardWork->section_id}/{$awardWork->id}.{$awardWork->extension}");
+        $awardUrl = str_ireplace('http://', 'https://', $awardUrl);
+        // se manca la citazione
+        if (is_null($award->citation)) {
+            $awardWorkHtml = str_ireplace('<p class="caption__text">[[ citation ]]</p>', '', $awardWorkHtml);
+        }
+        //
+        $renderedAwardWorkHtml = $this->renderTemplatePlaceholders(
+            template: $awardWorkHtml,
+            replacements: [
+                'awardUrl'      => $awardUrl,
+                'awardName'     => $award->award_name,
+                'author'        => $awardWinner->country->flag_code . ' &nbsp; '
+                    . $awardWinner->last_name . ', ' . $awardWinner->first_name
+                    . ' / ' . $awardWinner->city,
+                'citation'      => $award?->citation,
+                'metadata'      => 'metadata',
+            ]
+        );
+        //
+        $this->writeCatalogPage(
+            disk: $disk,
+            layoutSets: $layoutSets,
+            templateDir: $templateDir,
+            catalogDir: $catalogDir,
+            contentHtml: $renderedAwardWorkHtml,
+            pageAttributes: [
+                // see template winner_work.part.html
+                'awardUrl'      => $awardUrl,
+                'awardName'     => $award->award_name,
+                'author'        => $awardWinner->country->flag_code . ' &nbsp; '
+                    . $awardWinner->last_name . ', ' . $awardWinner->first_name
+                    . ' / ' . $awardWinner->city,
+                'citation'      => $award?->citation,
+                'metadata'      => 'metadata',
             ],
             // autoincrement assign pageNumber: 1,
         );

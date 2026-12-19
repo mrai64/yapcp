@@ -1,19 +1,13 @@
 <!-- @extends('catalog.layouts.base') -->
 <!-- winner_work -->
 <article class="image-left-caption">
-    <figure class="image-left-caption__figure">
-        <img
-            class="image-left-caption__image"
-            src="[[ imageUrl ]]"
-            alt="[[ imageTitle ]]"
-        />
-    </figure>
+    <div class="image-left-caption__figure">
+        [[ imageAward ]]
+        <br />
+    </div>
 
-    <footer class="caption caption--side">
+    <div class="caption caption--side">
         <p class="caption__author">[[ author ]]</p>
-        <p class="caption__text">[[ imageTitle ]]</p>
-        <p class="caption__text">[[ imageAward ]]</p>
-        <p class="caption__metadata">[[ metadata ]]</p>
-    </footer>
+    </div>
 </article>
 <!-- /winner_work -->
