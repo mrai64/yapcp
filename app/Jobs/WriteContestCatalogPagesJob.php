@@ -515,6 +515,11 @@ class WriteContestCatalogPagesJob implements ShouldQueue
             catalogDir: $catalogDir,
             contentHtml: $renderedAwardWorkHtml,
             pageAttributes: [
+                'layout_type'   => $awardWorkLayout?->layout_type ?? 'winner_work',
+                'country_id'    => $awardWinner->country->id,
+                'author_name'   => $awardWinner->last_name . ', ' . $awardWinner->first_name,
+                'title'         => $awardWork->userWork->title_en,
+                'image_path'    => $awardUrl,
                 // see template winner_work.part.html
                 'awardUrl'      => $awardUrl,
                 'awardName'     => $award->award_name,
