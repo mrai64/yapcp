@@ -1,0 +1,45 @@
+---
+title: 'Catalog | Contest Design | Organization'
+---
+
+- [Contest Detail](./detail.md)
+
+---
+
+## About Contest Catalog in yaPCP
+
+On a platform designed for the planning and management of photography competitions, we didn’t shy away from creating a basic yet comprehensive online catalogue for the competition.
+One of the details required for organising the competition is the web address where the competition catalogue can be viewed, or the page from which it can be downloaded.
+
+We’ve already come across some wonderful, truly fascinating interactive catalogues online, whilst here, on a much more modest scale, we’re offering a minimalist experience straight out of the 2000s. You’re therefore free to request the competition material and create a stunning web catalogue of your own.
+
+*Translated with DeepL.com (free version)*
+
+---
+
+## The basic template set
+
+&nbsp;
+
+![Template contest set](./about_img01.png)
+
+We’ve therefore put together an easy-to-understand system, comprising a handful of page templates for the catalogue, FYI namely:
+
+1. the blank page, which acts as a separator – and just think about it: it does nothing, but it solves a problem.  
+  `blank.part.html`
+1. the page for shortlisted images, with the artist’s name and title – you can’t go any simpler than that  
+  `image-top-caption.part.html`  
+  `image-left-caption.part.html`  
+  `image-centered-caption.part.html`  
+1. the page for award-winning images, with the award, artist’s name and title  
+  `winner_work.part.html`
+1. the page for award-winning people or group, with the award, and artist’s name  
+  `winner_name.html.part`
+1. the competition cover page, featuring the competition name and the organising body  
+  `competition-cover.part.html`
+1. the section theme cover page
+  `section-cover.part.html`
+
+Each of these is copied as-is into the competition area, where they can be edited and replaced (🗒️ actually it's a TODO reminder), with clear placeholders in double squared branches, i.e. \[\[ imageTitle ]] .  
+
+We have provided also a basic set of css and javascript to manage presentation in 🖥️ full page, and ◀️ prev / ▶️ next buttons.
