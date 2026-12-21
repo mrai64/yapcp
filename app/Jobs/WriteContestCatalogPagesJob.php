@@ -67,8 +67,9 @@ class WriteContestCatalogPagesJob implements ShouldQueue
 
             $layoutSets = ContestCatalogPagesLayoutSet::query()->get(); // all
             $this->copyLayoutTemplatesIfEmpty($disk, $layoutSets, $templateDir);
-            // cover
+            // empty first empty last
             $this->writeBlankPage($disk, $layoutSets, $templateDir, $catalogDir);
+            // cover
             $this->writeCompetitionCoverPage($disk, $layoutSets, $templateDir, $catalogDir);
             $this->writeBlankPage($disk, $layoutSets, $templateDir, $catalogDir);
             // for each section - loop
@@ -97,7 +98,7 @@ class WriteContestCatalogPagesJob implements ShouldQueue
                 foreach ($admittedWorks as $work) {
                     // template choice
                     // template apply
-                    $this->writeImagePage($disk, $layoutSets, $templateDir, $catalogDir, $work);
+                    $this->writeAdmittedPage($disk, $layoutSets, $templateDir, $catalogDir, $work);
                     # code...
                 } // foreach admitted work
                 $this->writeBlankPage($disk, $layoutSets, $templateDir, $catalogDir);
@@ -114,6 +115,18 @@ class WriteContestCatalogPagesJob implements ShouldQueue
                 $this->writeBlankPage($disk, $layoutSets, $templateDir, $catalogDir);
             } // foreach section
             // contest awards
+            $contestAwarded = ContestAward::query()
+                ->whereNull('section_id')
+                ->where('contest_id', $this->contest->id)
+                ->orderByDesc('award_code')
+                ->get();
+            foreach ($contestAwarded as $contestAward) {
+                if ($contestAward->winner_work_id) {
+                    $this->writeAwardWorkPage($disk, $layoutSets, $templateDir, $catalogDir, $contestAward);
+                } else {
+                    $this->writeAwardNamePage($disk, $layoutSets, $templateDir, $catalogDir, $contestAward);
+                }
+            }
             $this->writeBlankPage($disk, $layoutSets, $templateDir, $catalogDir);
             //
             // index page
@@ -333,7 +346,18 @@ class WriteContestCatalogPagesJob implements ShouldQueue
             catalogDir: $catalogDir,
             contentHtml: $renderedHtml,
             pageAttributes: [
+                // model ask for
                 'layout_type' => $baseLayout?->layout_type ?? 'section-cover',
+                'contest_section_id' => $section->id,
+                // contest_work_id
+                // contest_award_id
+                // country_id
+                // author_name
+                'title' => $section->code . ' / ' . $section->name_en,
+                // subtitle
+                // image_path
+                // description
+                //
                 // template section-cover ask for
                 'position' => 'left',
                 'imageSide' => 'right',
@@ -399,9 +423,17 @@ class WriteContestCatalogPagesJob implements ShouldQueue
     }
 
     /**
-     * @param  Collection<int, ContestCatalogPagesLayoutSet>  $layoutSets
+     * image admit page
+     *
+     * @param FilesystemAdapter $disk
+     * @param Collection $layoutSets
+     * @param string $templateDir
+     * @param string $catalogDir
+     * @param ContestWork $work
+     * @param string|null $position
+     * @return void
      */
-    protected function writeImagePage(
+    protected function writeAdmittedPage(
         FilesystemAdapter $disk,
         Collection $layoutSets,
         string $templateDir,
@@ -456,17 +488,22 @@ class WriteContestCatalogPagesJob implements ShouldQueue
             catalogDir: $catalogDir,
             contentHtml: $renderedImageHtml,
             pageAttributes: [
+                // model ask for
+                'layout_type'        => $imageLayout?->layout_type ?? 'blank',
                 'contest_section_id' => $work->section_id,
                 'contest_work_id'    => $work->id,
-                'contest_award_id' => $work->contestAwards->first()?->id,
-                'layout_type' => $imageLayout?->layout_type ?? 'blank',
-                'country_id'  => $work->country_id,
+                'contest_award_id'   => $work->contestAwards->first()?->id,
+                'country_id'         => $work->country_id,
+                'author_name'        => $work->userContact->last_name . ', ' . $work->userContact->first_name . ' / ' . $work->userContact->city,
+                // was: 'title'              => $imageLayout?->title_en ?? '...',
+                'title'              => $work->userWork->title_en ?? '...',
+                'subtitle'           => '',
+                // was: 'image_path'         => $imageTemplate,
+                'image_path'         => $imageUrl,
+                'description'        => $work->contestAwards->first()?->citation ?? '',
+
                 'author'      => $work->userContact->country->flag_code . ' ' . $work->userContact->last_name . ' ' . $work->userContact->first_name . ' / ' . $work->userContact->city,
-                'title'       => $imageLayout?->title_en ?? '...',
-                'subtitle'    => '',
-                'image_path'  => $imageTemplate,
                 'alt' => '',
-                'description' => '',
                 'caption'     => 'caption',
                 'metadata'    => 'metadata',
             ],
@@ -474,6 +511,16 @@ class WriteContestCatalogPagesJob implements ShouldQueue
         );
     }
 
+    /**
+     * Award work_id page
+     *
+     * @param FilesystemAdapter $disk
+     * @param Collection $layoutSets
+     * @param string $templateDir
+     * @param string $catalogDir
+     * @param ContestAward $award
+     * @return void
+     */
     protected function writeAwardWorkPage(
         FilesystemAdapter $disk,
         Collection $layoutSets,
@@ -516,21 +563,88 @@ class WriteContestCatalogPagesJob implements ShouldQueue
             catalogDir: $catalogDir,
             contentHtml: $renderedAwardWorkHtml,
             pageAttributes: [
+                // model ask for
                 'layout_type'   => $awardWorkLayout?->layout_type ?? 'winner_work',
+                'contest_section_id' => $awardWork->section_id,
+                'contest_work_id' => $awardWork->id,
+                'contest_award_id' => $award->id,
                 'country_id'    => $awardWinner->country->id,
                 'author_name'   => $awardWinner->last_name . ', ' . $awardWinner->first_name,
                 'title'         => $awardWork->userWork->title_en,
+                'subtitle'      => $award->award_name,
                 'image_path'    => $awardUrl,
+                'description'   => $award->citation ? '',
+                //
                 // see template winner_work.part.html
                 'awardUrl'      => $awardUrl,
                 'awardName'     => $award->award_name,
                 'author'        => $awardWinner->country->flag_code . ' &nbsp; '
                     . $awardWinner->last_name . ', ' . $awardWinner->first_name
                     . ' / ' . $awardWinner->city,
-                'citation'      => $award?->citation,
+                'citation'      => $award->citation ?? '',
                 'metadata'      => 'metadata',
             ],
             // autoincrement assign pageNumber: 1,
+        );
+    }
+
+    protected function writeAwardNamePage(
+        FilesystemAdapter $disk,
+        Collection $layoutSets,
+        string $templateDir,
+        string $catalogDir,
+        ContestAward $award
+    ): void {
+        Log::info(class_basename($this) . ' f:' . __FUNCTION__ . ' l:' . __LINE__ . ' award:' . $award->award_code . ' ' . $award->award_name);
+        $awardWorkLayout = $layoutSets->firstWhere('layout_type', 'winner_name');
+        $awardWorkTemplate = basename($awardWorkLayout?->template_file_path ?: 'winner_name.part.html');
+        $awardWorkHtml     = $this->readContestTemplate($disk, "{$templateDir}/{$awardWorkTemplate}");
+        if ($award->winner_user_id) {
+            $awardWinner = $award->winner_user_id->userContact;
+            $awardWinnerName = $awardWinner->country->flag_code . ' &nbsp; '
+                    . $awardWinner->last_name . ', ' . $awardWinner->first_name
+                    . ' / ' . $awardWinner->city;
+        } else {
+            $awardWinnerName = $award->winner_name;
+        }
+        // se manca la citazione
+        if (is_null($award->citation)) {
+            $awardWorkHtml = str_ireplace('<p class="caption__text">[[ citation ]]</p>', '', $awardWorkHtml);
+        }
+        //
+        $renderedAwardWorkHtml = $this->renderTemplatePlaceholders(
+            template: $awardWorkHtml,
+            replacements: [
+                'awardName'     => $award->award_name,
+                'awardWinner'   => $awardWinnerName,
+                'citation'      => $award?->citation,
+            ]
+        );
+        //
+        $this->writeCatalogPage(
+            disk: $disk,
+            layoutSets: $layoutSets,
+            templateDir: $templateDir,
+            catalogDir: $catalogDir,
+            contentHtml: $renderedAwardWorkHtml,
+            pageAttributes: [
+                // model ask for
+                'layout_type'   => $awardWorkLayout?->layout_type ?? 'winner_name',
+                'contest_section_id' => $award->section_id,
+                // contest_work_id
+                'contest_award_id' => $award->id,
+                // country_id
+                'author_name'   => $awardWinnerName,
+                'title'         => $award->award_name,
+                // subtitle
+                // image_path
+                'description'   => $award->citation ?? '',
+                //
+                // see template winner_name.part.html
+                'awardName'     => $award->award_name,
+                'author'        => $awardWinnerName,
+                'citation'      => $award?->citation,
+            ],
         );
     }
 
