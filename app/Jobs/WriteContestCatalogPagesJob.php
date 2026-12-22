@@ -58,15 +58,16 @@ class WriteContestCatalogPagesJob implements ShouldQueue
         $templateDir = "contests/{$this->contest->id}/_template";
 
         try {
+            //
+            // step zero
             $this->contest->loadMissing('organization');
-
             $this->ensureDirectoriesExist($disk, [$catalogDir, $cssDir, $jsDir, $templateDir]);
-
             $this->copyAssetsIfEmpty($disk, base_path($this->appCssPath), $cssDir);
             $this->copyAssetsIfEmpty($disk, base_path($this->appJsPath), $jsDir);
-
             $layoutSets = ContestCatalogPagesLayoutSet::query()->get(); // all
             $this->copyLayoutTemplatesIfEmpty($disk, $layoutSets, $templateDir);
+
+            //
             // empty first empty last
             $this->writeBlankPage($disk, $layoutSets, $templateDir, $catalogDir);
             // cover
@@ -79,6 +80,7 @@ class WriteContestCatalogPagesJob implements ShouldQueue
             foreach ($sections as $section) {
                 Log::info(class_basename($this) . ' f:' . __FUNCTION__ . ' l:' . __LINE__ . ' start section: ' . $section->code . ':' . $section->name_en);
                 $this->writeSectionCoverPage($disk, $layoutSets, $templateDir, $catalogDir, $section);
+                //
                 // pick all admit - awarded and not
                 $admittedWorks = ContestWork::query()
                     ->where('contest_works.contest_id', $this->contest->id)
@@ -102,6 +104,7 @@ class WriteContestCatalogPagesJob implements ShouldQueue
                     # code...
                 } // foreach admitted work
                 $this->writeBlankPage($disk, $layoutSets, $templateDir, $catalogDir);
+                $this->writeSectionCoverPage($disk, $layoutSets, $templateDir, $catalogDir, $section, 'Awards');
                 //
                 // section awards, reverse award_code
                 $sectionAwarded = ContestAward::query()
@@ -114,6 +117,8 @@ class WriteContestCatalogPagesJob implements ShouldQueue
                 }
                 $this->writeBlankPage($disk, $layoutSets, $templateDir, $catalogDir);
             } // foreach section
+            // cover
+            $this->writeCompetitionCoverPage($disk, $layoutSets, $templateDir, $catalogDir, 'Awards');
             // contest awards
             $contestAwarded = ContestAward::query()
                 ->whereNull('section_id')
@@ -237,17 +242,25 @@ class WriteContestCatalogPagesJob implements ShouldQueue
     }
 
     /**
-     * @param  Collection<int, ContestCatalogPagesLayoutSet>  $layoutSets
+     * Contest Cover
+     *
+     * @param FilesystemAdapter $disk
+     * @param Collection $layoutSets
+     * @param string $templateDir
+     * @param string $catalogDir
+     * @return void
      */
     protected function writeCompetitionCoverPage(
         FilesystemAdapter $disk,
         Collection $layoutSets,
         string $templateDir,
-        string $catalogDir
+        string $catalogDir,
+        ?string $award = null
     ): void {
         $coverLayout = $layoutSets->firstWhere('layout_type', 'competition-cover');
         $coverFilename = basename($coverLayout?->template_file_path ?: 'competition-cover.part.html');
         $coverTemplate = $this->readContestTemplate($disk, "{$templateDir}/{$coverFilename}");
+        $isAward = (! is_null($award));
 
         $organization = $this->contest->organization;
         $hasMark = filled($this->contest->contest_mark);
@@ -256,13 +269,23 @@ class WriteContestCatalogPagesJob implements ShouldQueue
             : null;
         $year = $this->contest->day_1_opening?->format('Y') ?? $this->contest->day_7_catalogues?->format('Y');
 
+        if (! $hasMark) {
+            $coverTemplate = str_ireplace('<img class="cover__logo" src="[[ logoUrl ]]" alt="[[ logoAlt ]]" />', "", $coverTemplate);
+        }
+        // image
+        $coverTemplate = str_ireplace(
+            '<img class="cover__image" src="[[ imageUrl ]]" alt="[[ imageAlt ]]" />',
+            '',
+            $coverTemplate
+        );
+
         $coverHtml = $this->renderTemplatePlaceholders($coverTemplate, [
             'position' => 'left',
             'imageSide' => 'right',
             'logo' => $hasMark ? e($this->contest->contest_mark) : null,
             'logoAlt' => $hasMark ? e($organization?->name ?: $this->contest->name_en ?: 'Logo') : null,
             'eyebrow' => filled($this->contest->federation_list) ? e(trim($this->contest->federation_list)) : null,
-            'title' => filled($this->contest->name_en) ? e($this->contest->name_en) : null,
+            'title' => $this->contest->name_en . (($isAward) ? ' | ' . $award : ''),
             'subtitle' => $subtitle !== null ? e($subtitle) : null,
             'year' => $year,
             'organizer' => filled($organization?->name) ? e($organization->name) : null,
@@ -303,17 +326,56 @@ class WriteContestCatalogPagesJob implements ShouldQueue
         string $templateDir,
         string $catalogDir,
         ContestSection $section,
-        ?int $pageNumber = null
+        ?string $awards = null
     ): void {
         // layout
         $baseLayout = $layoutSets->firstWhere('layout_type', 'section-cover');
         $baseFilename = basename($baseLayout?->template_file_path ?: 'section-cover.part.html');
         $baseHtml = $this->readContestTemplate($disk, "{$templateDir}/{$baseFilename}");
+        $awardCover = $awards ?? '';
         Log::info(class_basename($this) . ' f:' . __FUNCTION__ . ' l:' . __LINE__ . ' start section: ' . $section->code . ':' . $section->name_en);
 
         $contestMarkUrl = $this->contest?->contest_mark;
         $organizationMarkUrl = ''; // $this->contest->organization->
         $organizationMarkAlt = '';
+        if ($organizationMarkUrl === '') {
+            $baseHtml = str_ireplace(
+                '        <img class="cover__logo" src="[[ logoUrl ]]" alt="[[ logoAlt ]]" />',
+                '',
+                $baseHtml
+            );
+        }
+
+        // imageSide: left, right, background
+        $imageSide = 'right';
+        if ($imageSide !== 'background') {
+            $baseHtml = str_ireplace(
+                '    <img
+        class="cover__background"
+        src="[[ backgroundImageUrl ]]"
+        alt=""
+        aria-hidden="true"
+    />
+    <div class="cover__scrim"></div>',
+                '<!-- contest cover image -->',
+                $baseHtml
+            );
+        } else {
+            $baseHtml = str_ireplace(
+                '    <div class="cover__image-wrap">
+        <img class="cover__image" src="[[ imageUrl ]]" alt="[[ imageAlt ]]" />
+    </div>',
+                '<!-- contest cover image -->',
+                $baseHtml
+            );
+        }
+        if (is_null($contestMarkUrl) || ($contestMarkUrl === '')) {
+            $baseHtml = str_ireplace(
+                '<img class="cover__image" src="[[ imageUrl ]]" alt="[[ imageAlt ]]" />',
+                '<!-- contest cover image -->',
+                $baseHtml
+            );
+        }
 
         $renderedHtml = $this->renderTemplatePlaceholders(
             template: $baseHtml,
@@ -324,20 +386,23 @@ class WriteContestCatalogPagesJob implements ShouldQueue
                 // 'content' => $contentHtml,
                 // template section-cover ask for
                 'position' => 'left', //                      1. position ( 'left' | 'center' | 'right') fallback: 'left'
-                'imageSide' => 'right', //                    2. imageSide ( ' right' | 'left' | 'background' ) fallback: right
-                'image' => $contestMarkUrl, //                3. image (url pointing to contest logo, contest cover image )
+                'imageSide' => $imageSide, //                 2. imageSide ( ' right' | 'left' | 'background' ) fallback: right
+                'backgroundImageUrl' => $contestMarkUrl, //   3. image (url pointing to contest logo, contest cover image )
+                'imageUrl' => $contestMarkUrl, //             3. image (url pointing to contest logo, contest cover image )
                 'imageAlt' => '', //
-                'logo' => $organizationMarkUrl, //            4. logo (url pointing to organization mark )
+                'logoUrl' => $organizationMarkUrl, //         4. logo (url pointing to organization mark )
                 'logoAlt' => $organizationMarkAlt, //         5. logoAlt (text explaining logo )
                 'eyebrow' => $section->synopsis, //           6. eyebrow (letteralmente sopracciglio, ma qui accompagna il logo)
                 'sectionLabel' => $section->code, //          7. sectionLabel (questo potrebbe essere un codice della sezione )
-                'sectionTitle' => $section->name_en, //       8. sectionTitle (una riga che descrive la sezione tema)
+                'sectionTitle' => $section->name_en . (($awardCover !== '') ? ' | ' . $awardCover : ''),
                 'sectionSubtitle' => $section->name_local, // 9. sectionSubtitle (legato al precedente)
+                'contestTitle' => $this->contest->name_en,
+                'organizer' => $this->contest->organization->name,
 
                 'footer' => '',
             ]
         );
-        Log::info(class_basename($this) . ' f:' . __FUNCTION__ . ' l:' . __LINE__ . ' start section: ' . $section->code . ':' . $section->name_en);
+        Log::info(class_basename($this) . ' f:' . __FUNCTION__ . ' l:' . __LINE__ . ' __');
 
         $this->writeCatalogPage(
             disk: $disk,
@@ -358,18 +423,6 @@ class WriteContestCatalogPagesJob implements ShouldQueue
                 // image_path
                 // description
                 //
-                // template section-cover ask for
-                'position' => 'left',
-                'imageSide' => 'right',
-                'image' => $contestMarkUrl,
-                'imageAlt' => '',
-                'logo' => $organizationMarkUrl,
-                'logoAlt' => $organizationMarkAlt,
-                'eyebrow' => $section->synopsis,
-                'sectionLabel' => $section->code,
-                'sectionTitle' => $section->name_en,
-                'sectionSubtitle' => $section->name_local,
-                'footer' => '',
             ]
         );
     }
@@ -573,7 +626,7 @@ class WriteContestCatalogPagesJob implements ShouldQueue
                 'title'         => $awardWork->userWork->title_en,
                 'subtitle'      => $award->award_name,
                 'image_path'    => $awardUrl,
-                'description'   => $award->citation ? '',
+                'description'   => $award->citation ?? '',
                 //
                 // see template winner_work.part.html
                 'awardUrl'      => $awardUrl,
