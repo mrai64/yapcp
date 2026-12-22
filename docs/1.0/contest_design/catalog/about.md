@@ -2,16 +2,24 @@
 title: 'Catalog | Contest Design | Organization'
 ---
 
-- [Contest Detail](./detail.md)
+- [The *basic* template set](#the-basic-template-set)
 
 ---
 
 ## About Contest Catalog in yaPCP
 
-On a platform designed for the planning and management of photography competitions, we didn’t shy away from creating a basic yet comprehensive online catalogue for the competition.
-One of the details required for organising the competition is the web address where the competition catalogue can be viewed, or the page from which it can be downloaded.
+On a platform designed for the planning and management of photography competitions,
+we didn’t shy away from creating a basic yet comprehensive online catalogue
+for the competition.
+One of the details required for organising the competition is the web address
+where the competition catalogue can be viewed, or the page from which it
+can be downloaded.
 
-We’ve already come across some wonderful, truly fascinating interactive catalogues online, whilst here, on a much more modest scale, we’re offering a minimalist experience straight out of the 2000s. You’re therefore free to request the competition material and create a stunning web catalogue of your own.
+We’ve already come across some wonderful, truly fascinating interactive
+catalogues online, whilst here, on a much more modest scale, we’re offering
+a minimalist experience straight out of the 2000s. You’re therefore free
+to request the competition material and create a stunning web catalogue
+of your own.
 
 *Translated with DeepL.com (free version)*
 
@@ -19,7 +27,10 @@ We’ve already come across some wonderful, truly fascinating interactive catalo
 
 ## The basic template set
 
-&nbsp;
+When leafing through a catalogue, you’ll notice that the pages it consists
+of – whether it’s a web catalogue or a PDF – aren’t all the same.
+We’ve therefore defined a handful of page formats whose purpose is clear
+from the file name.
 
 ![Template contest set](./about_img01.png)
 
