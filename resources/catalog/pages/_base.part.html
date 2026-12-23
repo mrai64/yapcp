@@ -4,13 +4,18 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="color-scheme" content="light" />
+        <!-- contest title -->
         <title>[[ title ]]</title>
+        <!-- contest css -->
         <link
             rel="stylesheet"
             href="https://yapcp.test/storage/contests/[[ catalogId ]]/catalog/css/catalog.css"
         />
     </head>
     <body class="catalog-body">
-        <main class="catalog-page">[[ content ]]</main>
+        <main class="catalog-page">
+            <!-- @yield('content') -->
+            [[ content ]]
+        </main>
     </body>
 </html>

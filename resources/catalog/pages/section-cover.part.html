@@ -1,49 +1,47 @@
 <!--@extends('catalog.layouts.base') -->
 
-<!--@section('content') -->
-<!--@php -->
-<!--    $position = in_array($position ?? 'left', ['left', 'center', 'right'], true) ? $position : 'left'; -->
-<!--    $imageSide = in_array($imageSide ?? 'right', ['left', 'right', 'background'], true) ? $imageSide : 'right'; -->
-<!--@endphp -->
+<!-- @section('content') -->
+<!-- position default: left, valid: left, right, center -->
+<!-- imageSide default: right, valid: left, right, background -->
 
 <section
     class="cover cover--section cover--[[ position ]] cover--image-[[ imageSide ]]"
 >
-    <!--    @if(!empty($image) && $imageSide === 'background') -->
+    <!-- for imageSide background -->
     <img
         class="cover__background"
-        src="[[ image ]]"
+        src="[[ backgroundImageUrl ]]"
         alt=""
         aria-hidden="true"
     />
     <div class="cover__scrim"></div>
-    <!--    @endif -->
 
     <div class="cover__content">
-        <!--        @if(!empty($logo)) -->
-        <img class="cover__logo" src="[[ logo ]]" alt="[[ logoAlt ]]" />
-        <!--        @endif -->
+        <!-- logoUrl default none, valid: url of logo -->
+        <!-- logoAlt default Logo, valid: alternative text -->
+        <img class="cover__logo" src="[[ logoUrl ]]" alt="[[ logoAlt ]]" />
 
-        <!--        @if(!empty($eyebrow)) -->
+        <!-- if eyebrow present -->
         <p class="cover__eyebrow">[[ eyebrow ]]</p>
-        <!--        @endif -->
+        <!-- endif -->
 
-        <p class="section-cover__label">[[ sectionLabel]]</p>
+        <!-- section title -->
         <h1 class="cover__title">[[ sectionTitle ]]</h1>
 
-        <!--        @if(!empty($subtitle)) -->
+        <!-- section title local lang -->
         <p class="cover__subtitle">[[ sectionSubtitle ]]</p>
-        <!--        @endif -->
+        <!-- rimender -->
+        <p class="cover__organizer">[[ contestTitle ]]</p>
+        <p class="cover__organizer">[[ organizer ]]</p>
     </div>
 
-    <!--    @if(!empty($image) && in_array($imageSide, ['left', 'right'], true)) -->
+    <!-- if image present and imageSide left | right -->
     <div class="cover__image-wrap">
-        <img class="cover__image" src="[[ image ]]" alt="[[ imageAlt ]]" />
+        <img class="cover__image" src="[[ imageUrl ]]" alt="[[ imageAlt ]]" />
     </div>
-    <!--    @endif -->
-
-    <!--    @if(!empty($footer)) -->
+    <!-- endif -->
+    <!-- if footer present -->
     <p class="cover__footer">[[ footer ]]</p>
-    <!--    @endif -->
+    <!-- endif -->
 </section>
 <!--@endsection -->
