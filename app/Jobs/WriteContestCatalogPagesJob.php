@@ -574,7 +574,7 @@ class WriteContestCatalogPagesJob implements ShouldQueue
     }
 
     /**
-     * Award work_id page
+     * Award Page - work
      *
      * @param FilesystemAdapter $disk
      * @param Collection $layoutSets
@@ -650,6 +650,16 @@ class WriteContestCatalogPagesJob implements ShouldQueue
         );
     }
 
+    /**
+     * Award Page - name
+     *
+     * @param FilesystemAdapter $disk
+     * @param Collection $layoutSets
+     * @param string $templateDir
+     * @param string $catalogDir
+     * @param ContestAward $award
+     * @return void
+     */
     protected function writeAwardNamePage(
         FilesystemAdapter $disk,
         Collection $layoutSets,
@@ -679,7 +689,7 @@ class WriteContestCatalogPagesJob implements ShouldQueue
             replacements: [
                 'awardName'     => $award->award_name,
                 'awardWinner'   => $awardWinnerName,
-                'citation'      => $award?->citation,
+                'citation'      => nl2br($award?->citation),
             ]
         );
         //
