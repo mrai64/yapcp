@@ -39,7 +39,7 @@ footer {
   position: fixed;
   left: 0;
   right: 0;
-  bottom: 0;
+  bottom: 2rem;
   z-index: 10;
   padding: 1rem 1.5rem;
 }
@@ -261,7 +261,7 @@ footer p {
     grid-template-rows: minmax(0, 1fr) auto;
     width: 100%;
     height: 100%;
-    padding: 4vh 6vw;
+    padding: 4vh 6vw 9rem;
 }
 
 .image-top-caption__figure {
@@ -284,7 +284,7 @@ footer p {
     width: auto;
     height: auto;
     max-width: 100%;
-    max-height: calc(100% - 5.5rem); /* lascia sempre spazio a <hr> e figcaption */
+    max-height: 75vh; /* lascia sempre spazio a didascalia alzata dal fondo */
     object-fit: contain;
 }
 
