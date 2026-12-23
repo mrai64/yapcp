@@ -54,3 +54,87 @@ We’ve therefore put together an easy-to-understand system, comprising a handfu
 Each of these is copied as-is into the competition area, where they can be edited and replaced (🗒️ actually it's a TODO reminder), with clear placeholders in double squared branches, i.e. \[\[ imageTitle ]] .  
 
 We have provided also a basic set of css and javascript to manage presentation in 🖥️ full page, and ◀️ prev / ▶️ next buttons.
+
+## Samples
+
+Here is a series of screenshots illustrating the basic version of the catalogue. Could it be improved? Certainly.
+
+### Where is Catalog(s)
+
+In your personal dashboard search for *Closed contest Board* link.  
+(Note: here *closed* is related to participation window)
+In the row a Catalog link should point to your external Catalog or our
+proposed
+
+![_](samples_img01.png)
+
+&nbsp;
+
+In the row a *Catalog* link should point to your external Catalog or our
+proposed
+
+![_](samples_img02.png)
+
+&nbsp;
+
+Then you land in the first, empty page. But not really empty, in the
+right-lower corner are placed 3 button for previous / next page, and
+for fullscreen view. Act as a manual loop, previous on first page is
+the last page, next of last page is first page.
+
+![_](samples_img03.png)
+
+&nbsp;
+
+Second page, The Contest Cover.
+
+![_](samples_img04.png)
+
+&nbsp;
+
+Fourth page, The Section-theme Cover.
+
+![_](samples_img05.png)
+
+&nbsp;
+
+The first set consists of the images entered into the competition. Blimey, it looks as though something’s gone wrong… Where’s the caption?
+
+![_](samples_img06.png)
+
+&nbsp;
+
+Must enlarge browser to 100% of screen,
+
+![_](samples_img07.png)
+
+&nbsp;
+
+And better, use the fullscreen view.
+
+![_](samples_img08.png)
+
+&nbsp;
+
+Section award cover
+
+![_](samples_img09.png)
+
+&nbsp;
+
+Awarded page
+![_](samples_img10.png)
+
+&nbsp;
+
+Contest award cover
+
+![_](samples_img11.png)
+
+&nbsp;
+
+Contest award without images, the name *sound like*.
+
+![_](samples_img12.png)
+
+&nbsp;
