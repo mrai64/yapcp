@@ -43,8 +43,11 @@ class WriteContestCatalogPagesJob implements ShouldQueue
 
     protected int $pageNumber = 1;
 
+    // implicit
+    // protected Contest $contest;
     public function __construct(protected Contest $contest)
     {
+        // $this->contest = $contest;
     }
 
     public function handle(): void
@@ -261,6 +264,7 @@ class WriteContestCatalogPagesJob implements ShouldQueue
         $coverFilename = basename($coverLayout?->template_file_path ?: 'competition-cover.part.html');
         $coverTemplate = $this->readContestTemplate($disk, "{$templateDir}/{$coverFilename}");
         $isAward = (! is_null($award));
+        $imageSide = 'right'; // left, right, background
 
         $organization = $this->contest->organization;
         $hasMark = filled($this->contest->contest_mark);
@@ -269,6 +273,7 @@ class WriteContestCatalogPagesJob implements ShouldQueue
             : null;
         $year = $this->contest->day_1_opening?->format('Y') ?? $this->contest->day_7_catalogues?->format('Y');
 
+        // cleaning coverTemplate if
         if (! $hasMark) {
             $coverTemplate = str_ireplace('<img class="cover__logo" src="[[ logoUrl ]]" alt="[[ logoAlt ]]" />', "", $coverTemplate);
         }
@@ -278,10 +283,34 @@ class WriteContestCatalogPagesJob implements ShouldQueue
             '',
             $coverTemplate
         );
+        // background Image - based on default templates
+        if ($imageSide !== 'background') {
+            $coverTemplate = str_ireplace(
+                '    <img
+        class="cover__background"
+        src="[[ backgroundImageUrl ]]"
+        alt=""
+        aria-hidden="true"
+    />
+    <div class="cover__scrim"></div>',
+                '',
+                $coverTemplate
+            );
+        } else {
+            $coverTemplate = str_ireplace(
+                '    <div class="cover__image-wrap">
+        <img class="cover__image" src="[[ imageUrl ]]" alt="[[ imageAlt ]]" />
+    </div>
+',
+                '',
+                $coverTemplate
+            );
+        }
+
 
         $coverHtml = $this->renderTemplatePlaceholders($coverTemplate, [
             'position' => 'left',
-            'imageSide' => 'right',
+            'imageSide' => $imageSide,
             'logo' => $hasMark ? e($this->contest->contest_mark) : null,
             'logoAlt' => $hasMark ? e($organization?->name ?: $this->contest->name_en ?: 'Logo') : null,
             'eyebrow' => filled($this->contest->federation_list) ? e(trim($this->contest->federation_list)) : null,
