@@ -427,9 +427,18 @@ class WriteContestCatalogPagesJob implements ShouldQueue
         );
     }
 
+
     /**
-     * @param  Collection<int, ContestCatalogPagesLayoutSet>  $layoutSets
-     * @param  array<string, mixed>  $pageAttributes
+     * Write ContestCatalogPage
+     *
+     * @param FilesystemAdapter $disk
+     * @param Collection $layoutSets
+     * @param string $templateDir
+     * @param string $catalogDir
+     * @param string $contentHtml
+     * @param array $pageAttributes
+     * @param integer|null $pageNumber
+     * @return void
      */
     protected function writeCatalogPage(
         FilesystemAdapter $disk,
