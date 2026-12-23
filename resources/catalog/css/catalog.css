@@ -35,6 +35,23 @@ img {
     height: auto;
 }
 
+footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 2rem;
+  z-index: 10;
+  padding: 1rem 1.5rem;
+}
+
+footer p {
+ padding-inline: 5rem;
+}
+
+/** ------ **/
+/** classi **/
+/** ------ **/
+
 .fyk {
     font-family: var(--font-display);
 }
@@ -145,6 +162,7 @@ img {
     overflow-wrap: anywhere;
 }
 
+.cover__organizer,
 .cover__subtitle {
     max-width: 42rem;
     margin: 3vh 0 0;
@@ -158,7 +176,6 @@ img {
     font-weight: 600;
 }
 
-.cover__organizer,
 .cover__footer {
     color: var(--catalog-muted);
     font-size: clamp(0.75rem, 1vw, 1rem);
@@ -241,31 +258,52 @@ img {
 /* Landscape image above, caption in a fixed bottom area */
 .image-top-caption {
     display: grid;
-    grid-template-rows: minmax(0, 1fr) 18%;
+    grid-template-rows: minmax(0, 1fr) auto;
     width: 100%;
     height: 100%;
-    padding: 5vh 7vw 4vh;
+    padding: 4vh 6vw 9rem;
 }
 
 .image-top-caption__figure {
     display: flex;
-    align-items: flex-start;
+    flex-direction: column;
+    align-items: center;
     justify-content: center;
     width: 100%;
     height: 100%;
+    min-width: 0;
     min-height: 0;
     margin: 0;
-    padding-top: 1vh;
-    transform: translateX(2.5%);
+    padding: 0;
+    transform: none; /* rimuove lo spostamento a destra del 2.5% */
 }
 
 .image-top-caption__image {
     display: block;
-    max-width: 80%;
-    max-height: 70vh;
+    flex: 0 1 auto;
     width: auto;
     height: auto;
+    max-width: 100%;
+    max-height: 75vh; /* lascia sempre spazio a didascalia alzata dal fondo */
     object-fit: contain;
+}
+
+.image-top-caption__figure hr {
+    width: min(36rem, 70%);
+    margin: 1rem auto 0.6rem;
+    border: 0;
+    border-top: 1px solid var(--catalog-muted);
+}
+
+.image-top-caption__figure .caption--bottom {
+    flex: 0 0 auto;
+    width: 100%;
+    padding: 0 4%;
+    text-align: center;
+    overflow: visible;
+
+    font-family: var(--font-display);
+    font-size: clamp(1rem, 2vw, 2rem);
 }
 
 .caption {
@@ -274,26 +312,18 @@ img {
     color: var(--catalog-fg);
 }
 
-.caption--bottom {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    width: 100%;
-    max-height: 100%;
-    padding: 1vh 8%;
-    text-align: center;
-}
-
 .caption__author {
     margin: 0 0 0.5rem;
     font-size: clamp(0.8rem, 1.15vw, 1.2rem);
     font-weight: 700;
+    font-family: var(--font-sans);
 }
 
 .caption__text {
     margin: 0;
     font-size: clamp(0.75rem, 1vw, 1.05rem);
     line-height: 1.35;
+    font-family: var(--font-sans);
 }
 
 .caption__metadata {

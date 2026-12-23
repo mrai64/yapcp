@@ -93,8 +93,9 @@ class ContestWork extends Model
         'country_id', //      fk countries.id
         'user_id', //         fk user_contacts.user_id
         'user_work_id', //    fk works.id
-        'is_admit', //        0 false 1 true
+        'extension', //       TODO file_format
         'portfolio_sequence', // 1..contest_sections.max_works
+        'is_admit', //        0 false 1 true
         // created_at         reserved
         // updated_at         reserved
         // deleted_at         reserved
@@ -115,8 +116,9 @@ class ContestWork extends Model
             'country_id' => 'string',
             'user_id' => 'string',
             'user_work_id' => 'string',
-            'is_admit' => 'int',
+            'extension' => 'string',
             'portfolio_sequence' => 'int',
+            'is_admit' => 'int',
             'created_at' => 'datetime',
             'updated_at' => 'datetime',
             'deleted_at' => 'datetime',

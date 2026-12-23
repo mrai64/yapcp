@@ -9,14 +9,18 @@
  *
  */
 
+use App\Jobs\WriteContestCatalogPagesJob;
 use App\Models\Contest;
+use App\Models\ContestParticipant;
 use App\Models\Organization;
 use App\Models\UserContact;
 use App\Models\UserRole;
 use Carbon\CarbonImmutable;
+use Illuminate\Bus\Batch;
 use Livewire\Volt\Component;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Str;
 
 
@@ -30,6 +34,7 @@ new class extends Component {
     public $beforeJuryContestsSet;
     public $juryWorkContestsSet;
     public $afterJuryContestsSet;
+    public $afterRevelationDay;
     public $pastContestsSet;
 
     public function mount(Organization $organization)
@@ -81,7 +86,14 @@ new class extends Component {
             ->where('day_8_closing', '>=', $now)
             ->orderBy('day_1_opening')
             ->get();
-        // 5. past contest have now > day_8_closing
+        // 5. past Revelation Day
+        $this->afterRevelationDay = Contest::query()
+            ->where('organization_id', $organization->id)
+            ->where('day_5_revelations', '<=', $now)
+            ->where('day_8_closing', '>=', $now)
+            ->orderBy('day_1_opening')
+            ->get();
+        // 6. past contest have now > day_8_closing
         $this->pastContestsSet = Contest::query()
             ->where('organization_id', $organization->id)
             ->where('day_8_closing', '<', $now)
@@ -93,9 +105,10 @@ new class extends Component {
      * For every contestParticipant start a job
      * to notify result
      *
+     * @param string $contestId
      * @return void
      */
-    public function revelationResults(string $contestId)
+    public function revelationResults(string $contestId): void
     {
         $contest = Contest::findOrFail($contestId);
         $contestParticipants = ContestParticipant::where('contest_id', $contestId)
@@ -112,6 +125,26 @@ new class extends Component {
         }
 
         session()->flash('success', __("Started Job for Result Notification"));
+
+    }
+
+    /**
+     * For the contest develop a minimal cotalog
+     *
+     * @param string $contestId
+     * @return void
+     */
+    public function writeCatalog(string $contestId): void
+    {
+        $contest = Contest::findOrFail($contestId);
+        $batch = Bus::batch([])->then(function (Batch $batch) {
+            // log
+        })->dispatch();
+
+        //
+        $batch->add(new WriteContestCatalogPagesJob($contest));
+
+        session()->flash('success', __("Started Job for Write Catalog"));
 
     }
 }; ?>
@@ -240,8 +273,8 @@ new class extends Component {
                             url="{{ route('organization.contest-jury.juror-board', ['contest' => $contest] ) }}" />
                         <x-yapcp.inline-link 
                             txt="📥 Results NOTIFY" 
-                            wire:click="revelationResults({{$contest->id}})" url="#" 
-                            />
+                            wire:click="revelationResults('{{$contest->id}}')"
+                            url="#" />
                     </div>
                     @endforeach
                 @endif
@@ -251,9 +284,21 @@ new class extends Component {
                     {{ __("Manage Contests / After Jury work") }}
                 </h3>
                     @foreach ($afterJuryContestsSet as $contest)
-                <x-yapcp.inline-link 
-                    txt="{{ $contest->name_en }}" 
-                    url="{{ route('organization.design.contest.modify-name', ['contest' => $contest]) }}" />
+                    <x-yapcp.inline-link 
+                        txt="{{ $contest->name_en }}" 
+                        url="{{ route('organization.design.contest.modify-name', ['contest' => $contest]) }}" />
+                    @endforeach
+                @endif
+
+                @if ($afterRevelationDay->isNotEmpty())
+                <h3 class="fyk text-2xl font-bold mb-4">
+                    {{ __("Manage Contests / After Revelation Day") }}
+                </h3>
+                    @foreach ($afterRevelationDay as $contest)
+                    <x-yapcp.inline-link 
+                        txt="Write Catalog"
+                        wire:click="writeCatalog('{{$contest->id}}')"
+                        url="#" />
                     @endforeach
                 @endif
 
