@@ -118,7 +118,7 @@ class WriteParticipantBoardResultJob implements ShouldQueue
             if ($disk->missing($contestDir)) {
                 $disk->makeDirectory($contestDir, 0755, true);
             }
-            $disk->put($directory . '/participants_board.html', $html);
+            $disk->put($contestDir . '/participants_board.html', $html);
 
             Log::info($jobName . ": END Static Participation Board html page for contest ID: {$this->contest->id} in {$contestDir}");
         } catch (\Exception $e) {

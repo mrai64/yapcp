@@ -7,14 +7,14 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Fonts -->
     <!-- Styles -->
-    <link rel="preload" as="style" href="https://yapcp.test/build/assets/app-GW5FGW10.css"/>
-    <link rel="modulepreload" as="script" href="https://yapcp.test/build/assets/app-CAiCLEjY.js"/>
-    <link rel="stylesheet" href="https://yapcp.test/build/assets/app-GW5FGW10.css" data-navigate-track="reload"/>
-    <script type="module" src="https://yapcp.test/build/assets/app-CAiCLEjY.js" data-navigate-track="reload"></script>
+    <link rel="preload" as="style" href="{{ config('app.url') }}/build/assets/app-GW5FGW10.css"/>
+    <link rel="modulepreload" as="script" href="{{ config('app.url') }}/build/assets/app-CAiCLEjY.js"/>
+    <link rel="stylesheet" href="{{ config('app.url') }}/build/assets/app-GW5FGW10.css" data-navigate-track="reload"/>
+    <script type="module" src="{{ config('app.url') }}/build/assets/app-CAiCLEjY.js" data-navigate-track="reload"></script>
 </head>
 <body class="bg-gray-50 text-gray-900 font-sans p-8">
     <div class="max-w-7xl mx-auto bg-white shadow-xl rounded-lg p-6 space-y-6">
-        
+
         <!-- Header identico alla vista originale -->
         <header class="border-b pb-4">
             <h2 class="fyk text-2xl font-medium text-gray-900">

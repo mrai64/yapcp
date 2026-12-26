@@ -186,7 +186,7 @@ new class extends Component {
                             @if ($contest->existsStaticParticipationResults())
                             <x-yapcp.inline-link
                                 txt="📋 Result Board / Full" 
-                                url="{{ 'https://yapcp.test/contests/' . $contest->id . '/participants_board.html' }}" />
+                                url="{{ config('app.url') . '/contests/' . $contest->id . '/participants_board.html' }}" />
                             @else
                             <x-yapcp.inline-link
                                 txt="✍️ Result Board / Full" 

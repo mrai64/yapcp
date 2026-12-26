@@ -91,10 +91,10 @@ new class extends Component {
                         <tr class="p-2 my-2 border">
                             <td valign="top" class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">
                                 {{ __("Generate a static html page, check the url ")}} <br />
-                                'https://yapcp.test/contests/{{$contest->id}}/participants_board.html' <br />
+                                 '/contests/{{$contest->id}}/participants_board.html' <br />
                                 <x-yapcp.inline-link 
                                     txt="Check" 
-                                    url="https://yapcp.test/contests/{{$contest->id}}/participants_board.html" 
+                                    url="/contests/{{$contest->id}}/participants_board.html" 
                                     />
                             </td>
                         </tr>

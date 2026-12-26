@@ -190,13 +190,13 @@ class UserWorkAndRelatedSingleBackupJob implements ShouldQueue
                 foreach ($attributes as $key => $value) {
                     $workData[$key] = $value;
                     if ($key === 'file_path') {
-                        $workData['url_path'] = 'https://yapcp.test/photos/' . $value;
+                        $workData['url_path'] = config('app.url') . '/photos/' . $value;
                     }
                 }
 
                 // Fallback nel caso in cui file_path fosse assente nelle chiavi
                 if (! array_key_exists('url_path', $workData) && isset($attributes['file_path'])) {
-                    $workData['url_path'] = 'https://yapcp.test/photos/' . $attributes['file_path'];
+                    $workData['url_path'] = config('app.url') . '/photos/' . $attributes['file_path'];
                 }
 
                 $yamlRecord = Yaml::dump([$workData], 4, 2);

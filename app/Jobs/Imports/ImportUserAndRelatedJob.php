@@ -50,9 +50,6 @@ class ImportUserAndRelatedJob implements ShouldQueue
         Log::info('Requested job: ' . class_basename($this) . ' / 1. user:' . $this->requesterUser->name);
         Log::info('Requested job: ' . class_basename($this) . ' / 1. path:' . $this->relativeFilePath);
         $errors = [];
-        $fullPath = Storage::disk('public')->path($this->relativeFilePath);
-        $fullPath = str_ireplace('/private/', '/public/', $fullPath);
-        Log::info('Requested job: ' . class_basename($this) . ' / 2. search: ' . $fullPath);
 
         // 1. Verifica esistenza file
         $disk = Storage::disk('public'); // shortcut for svil + prod disk

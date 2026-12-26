@@ -5,12 +5,12 @@ title: 'Feature: Storage S3'
 > **Branch:** `feat/0472-storage-s3`  
 > **Branch base:** `main-2026`  
 > **Project/issue link:** [#472](https://github.com/mrai64/yapcp/issues/472)  
-> **Stato:** Revisione  
+> **Stato:** Chiuso  
 > **Priorità:** B  
 > **ID assegnato:** 2026-12-24.01  
 > **Titolo e urgenza:** (B) feat: Storage prod config  
 > **Milestone link:** [M5](https://github.com/mrai64/yapcp/milestones/5)  
-> **Autori:** mrai64, antigravity / copilot / gemini / claude
+> **Autori:** mrai64, antigravity, copilot, gemini 
 
 - [📝 Logica Tecnica](#-logica-tecnica)
 - [🗄️ Modifiche al Database](#️-modifiche-al-database)
@@ -57,12 +57,9 @@ La configurazione S3 usa `AWS_URL` e `AWS_ENDPOINT`, ma il template `.env.exampl
 
 ### Voci da correggere prima del merge
 
-1. **Dipendenza S3 assente.** `composer.lock` non contiene `league/flysystem-aws-s3-v3`/`aws/aws-sdk-php` come pacchetti installati. Senza dichiararle e installarle, S3 non è utilizzabile in PHP.
-2. **Variabili incomplete.** `.env.example` deve includere `AWS_URL` e `AWS_ENDPOINT`, oltre alle chiavi già presenti.
-3. **Bug nella pagina partecipanti.** In `app/Jobs/WriteParticipantBoardResultJob.php` rimane `$directory` non definito nel `put()`; va sostituito con il path relativo basato su `$contestDir`. Verificare inoltre il supporto di `makeDirectory()` su S3: per Flysystem/S3 normalmente non è necessario creare cartelle fisiche.
-4. **Assunzione locale residua.** In `app/Jobs/Imports/ImportUserAndRelatedJob.php` rimane una chiamata `Storage::disk('public')->path(...)`, anche se il resto del job è stato convertito a `exists()/get()`. Va rimossa o isolata al solo disk locale.
-5. **Precedenza/URL pubblici.** Verificare che `AWS_URL` punti direttamente al bucket/CDN o che sia configurato un endpoint pubblico. Il visibility `public` va gestito esplicitamente dalla policy/CORS del provider.
-6. **Ambiente locale.** La regressione nel nome dell'URL locale è legata a `config/app.php` e deve essere mantenuta coerente con `.env` e con il dominio reale dell'ambiente. L'URL dell'app non deve assumere HTTPS in tutti i casi.
+1. **Variabili incomplete.** `.env.example` deve includere `AWS_URL` e `AWS_ENDPOINT`, oltre alle chiavi già presenti.
+1. **Precedenza/URL pubblici.** Verificare che `AWS_URL` punti direttamente al bucket/CDN o che sia configurato un endpoint pubblico. Il visibility `public` va gestito esplicitamente dalla policy/CORS del provider.
+1. **Ambiente locale.** La regressione nel nome dell'URL locale è legata a `config/app.php` e deve essere mantenuta coerente con `.env` e con il dominio reale dell'ambiente. L'URL dell'app non deve assumere HTTPS in tutti i casi.
 
 ## 🗄️ Modifiche al Database
 
