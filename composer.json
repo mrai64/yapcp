@@ -17,6 +17,7 @@
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^3.0",
         "larecipe/larecipe": "^3.0",
+        "league/flysystem-aws-s3-v3": "^3.35",
         "livewire/livewire": "^4.3.0",
         "livewire/volt": "^1.10",
         "phpoffice/phpspreadsheet": "^2.3",
