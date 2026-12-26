@@ -11,6 +11,7 @@ use App\Models\UserWork;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Volt\Component;
 use Livewire\WithPagination;
+use Illuminate\Support\Facades\Storage;
 
 new class extends Component {
     use WithPagination;
@@ -91,7 +92,7 @@ new class extends Component {
                             <!-- Miniature Container -->
                             <div class="relative aspect-square bg-gray-100 overflow-hidden">
                                 <img
-                                    src="{{ asset('storage/photos') . '/' . $imageUrl }}"
+                                    src="{{ Storage::disk('public')->url('photos/' . $imageUrl) }}"
                                     alt="{{ $work->title_en }}"
                                     class="w-full h-full max-w-300 max-h-300 object-cover transition-transform duration-300 hover:scale-105"
                                     loading="lazy"

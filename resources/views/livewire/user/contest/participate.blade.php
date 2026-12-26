@@ -15,6 +15,7 @@ use App\Models\ContestWork;
 use App\Models\User;
 use App\Models\UserWork;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Volt\Component;
 
 new class extends Component {
@@ -148,7 +149,7 @@ new class extends Component {
                             </td>
                             <td>
                                 <!-- td work miniature TODO shadow img -->
-                                <img src="{{ asset('storage/photos') .'/'. ContestWork::renameMiniature($contestWork->userWork->file_path) }}"
+                                <img src="{{ Storage::disk('public')->url('photos/' . ContestWork::renameMiniature($contestWork->userWork->file_path) }}"
                                     style="float: left;" class="block w-48 me-3" />
                             </td>
                             <td class="small">
@@ -189,7 +190,7 @@ new class extends Component {
                             </td>
                             <td>
                                 <!-- td work miniature TODO shadow img -->
-                                <img src="{{ asset('storage/photos') .'/'. $work->file_path }}"
+                                <img src="{{ Storage::disk('public')->url('photos/' . $work->file_path) }}"
                                     style="float: left;" class="block w-48 me-3" />
                             </td>
                             <td valign="top" align="left">
