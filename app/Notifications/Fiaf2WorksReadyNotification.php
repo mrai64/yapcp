@@ -35,8 +35,7 @@ class Fiaf2WorksReadyNotification extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         // download
-        // $downloadUrl = Storage::disk('public')->url('contests/'.$this->filename);
-        $downloadUrl = asset('contests/'.$this->filename);
+        $downloadUrl = Storage::disk('public')->url('contests/' . $this->filename);
 
         return (new MailMessage())
             ->line('Work Done. Your waited report is ready to download.')

@@ -85,7 +85,7 @@ new class extends Component {
                     @foreach ($userWorks as $work)
                         @php
                             // URL dell'immagine o placeholder
-                            $imageUrl = $work->file_path ? $work->miniature() : asset('images/placeholder.webp');
+                            $imageUrl = $work->file_path ? $work->miniature() : Storage::disk('public')->url('images/placeholder.jpg');
                         @endphp
 
                         <div class="bg-gray-50 border border-gray-200 rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
