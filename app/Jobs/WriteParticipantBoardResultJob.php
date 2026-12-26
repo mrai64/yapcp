@@ -112,16 +112,15 @@ class WriteParticipantBoardResultJob implements ShouldQueue
             Log::info($jobName . ' 5');
 
             // 3. Salvataggio del file HTML nella cartella public
-            $directory = public_path("contests/{$this->contest->id}");
+            $disk = Storage::disk('public');
+            $contestDir = "contests/{$this->contest->id}";
 
-            if (!File::exists($directory)) {
-                File::makeDirectory($directory, 0755, true);
+            if ($disk->missing($contestDir)) {
+                $disk->makeDirectory($contestDir, 0755, true);
             }
+            $disk->put($directory . '/participants_board.html', $html);
 
-            $filePath = $directory . '/participants_board.html';
-            File::put($filePath, $html);
-
-            Log::info($jobName . ": END Static Participation Board html page for contest ID: {$this->contest->id} in {$filePath}");
+            Log::info($jobName . ": END Static Participation Board html page for contest ID: {$this->contest->id} in {$contestDir}");
         } catch (\Exception $e) {
             Log::error($jobName . ": Error in _ Participation Board static html page generation _ for contest-id {$this->contest->id}: " . $e->getMessage());
             throw $e;
