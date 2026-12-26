@@ -15,6 +15,10 @@
                 {
                     "href": "https://yapcp.test/user/dashboard",
                     "label": "Your Dashboard"
+                },
+                {
+                    "href": "contributions",
+                    "label": "Contributions"
                 }
             ]
         },
