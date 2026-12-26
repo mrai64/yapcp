@@ -38,16 +38,17 @@
 
                     <main class="mt-6 max-w-xl mx-auto">
                         <p class="mb-4">The project was build from scratch by Massimo Rainato, 
-                            using php and based on Laravel 12, and updated to 13.<br />
+                            using php and based on Laravel, and updated during the years.<br />
                             MIT License consent use of sw to build a proprietary sw,
-                            i hope that platform became profitable with a lot of contest with a very
+                            i hope that platform run with a lot of contest with a very
                             low-fee based on participants (yes, it's a BIG dream, i know).<br />
-                            My work is my work and i put under copyright also when source-published in github platform.
+                            <em class="">My work is my work,</em> and had the right to put it 
+                            under copyright, also when source-published in github platform
+                            like any book.
                         </p>
-                        <p class="mb-4">Credits are in progress, as Glocal app any language translation
+                        <p class="mb-4">Credits are in <em class="">progress,</em> as Glocal app any language translation
                             to facilitate participation from over all the photographic world are welcomed.<br/>
-                            Next i plan to open a github repository for translation, you should
-                            fork, made your file and create a pull request.<br />
+                            Feel free to contribute, how: click on <a href="/docs/" class="">Manual</a> > Contribute.<br />
                             <br />
                             A well-deserved thank you to the creators of the 
                             <a href="http://www.deepl.com/it" target="_blank" rel="noopener noreferrer">Deepl™</a> 

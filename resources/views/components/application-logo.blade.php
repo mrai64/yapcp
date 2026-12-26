@@ -1,13 +1,9 @@
-<!-- yaPCP logo -->
-<svg viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg" {{ $attributes }}>
+<!-- yaPCP logo 500 -->
+<svg viewBox="0 0 500 500" version="1.1" xmlns="http://www.w3.org/2000/svg" >
 <g transform="matrix(1,0,0,1,-2.45002,9.47227)">
-    <rect x="110.286" y="211.484" width="93.431" height="117.679" stroke="currentColor" stroke-width="12" fill="none" />
-    <g transform="matrix(1,0,0,1.51828,94,-170.599)">
-        <rect x="110.286" y="211.484" width="93.431" height="117.679" stroke="currentColor" stroke-width="12" fill="none" />
-    </g>
-    <g transform="matrix(1,0,0,0.6727,190,107.735)">
-        <rect x="110.286" y="211.484" width="93.431" height="117.679" stroke="currentColor" stroke-width="12" fill="none" />
-    </g>
+    <rect x="110.286" y="211.484" width="93.431" height="117.679" style="fill:none;stroke:#FF2D20;stroke-width:12px;"/>
+    <rect x="204.286" y="150.493" width="93.431" height="178.67" style="fill:none;stroke:#FF2D20;stroke-width:12px;"/>
+    <rect x="300.286" y="250" width="93.431" height="79.163" style="fill:none;stroke:#FF2D20;stroke-width:12px;"/>
     <g transform="matrix(1,0,0,1,148.478,-17.2075)">
         <g transform="matrix(128,0,0,128,64.6412,147.76)">
             <path d="M0.487,-0L0.086,-0L0.086,-0.079L0.25,-0.079L0.25,-0.545L0.097,-0.462L0.066,-0.534L0.269,-0.641L0.344,-0.641L0.344,-0.079L0.487,-0.079L0.487,-0Z" fill="currentColor" style="fill-rule:nonzero;"/>
@@ -40,4 +36,4 @@
     </g>
 </g>
 </svg>
-<!--/yaPCP logo -->
+<!--/yaPCP logo 500 -->

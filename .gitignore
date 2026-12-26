@@ -36,3 +36,4 @@ boost.json
 .phpstorm.meta.php
 participants_board.html
 /dev-diary/
+*.bak

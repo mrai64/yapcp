@@ -57,7 +57,8 @@ return [
 
     // orig 'url' => env('APP_URL', 'http://localhost'),
     // 'url' => env('APP_URL', 'http://localhost:8000/yapcp'), // MAMP
-    'url' => env('APP_URL', 'http://yapcp.test/'), // HeRD
+    // 'url' => env('APP_URL', 'http://yapcp.test/'), // HeRD
+    'url' => env('APP_URL', 'https://yapcp.test/'), // Flock
 
     /*
     |--------------------------------------------------------------------------
