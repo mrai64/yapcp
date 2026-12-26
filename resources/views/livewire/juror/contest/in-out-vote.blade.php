@@ -9,6 +9,7 @@
 use App\Models\ContestSection;
 use App\Models\ContestVote;
 use App\Models\ContestWork;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Livewire\Volt\Component;
 
@@ -104,14 +105,14 @@ new class extends Component {
     <div class="flex justify-center items-center my-4 min-h-0" style="height: 75vh;">
         @if (($contestWork->userWork->short_size < $contestWork->userWork->long_size) && $contestWork->userWork->is_landscape)
         <!-- quadrata o landscape -->
-        <img src="{{ asset('storage/contests') .'/'. $contestWork->contest_id .'/'. $contestWork->section_id .'/'. $contestWork->id .'.'. $contestWork->userWork->file_format }}"
+        <img src="{{ Storage::disk('public')->url('contests/' . $contestWork->contest_id .'/'. $contestWork->section_id .'/'. $contestWork->id .'.'. $contestWork->userWork->file_format) }}"
             class="max-h-full max-w-full object-contain rounded-lg shadow-md"
             @contextmenu.prevent
             alt="All rights reserved"
         />
         @else
         <!-- non quadrata e non landscape -->
-        <img src="{{ asset('storage/contests') .'/'. $contestWork->contest_id .'/'. $contestWork->section_id .'/'. $contestWork->id .'.'. $contestWork->userWork->file_format }}"
+        <img src="{{ Storage::disk('public')->url('contests/' . $contestWork->contest_id .'/'. $contestWork->section_id .'/'. $contestWork->id .'.'. $contestWork->userWork->file_format) }}"
             class="h-full max-h-full max-w-full object-contain rounded-lg shadow-md"
             @contextmenu.prevent
             alt="All rights reserved"

@@ -53,12 +53,10 @@ class ContestAndRelated1stRestoreJob implements ShouldQueue
         Log::info('Job: ' . class_basename($this) . ' / 1. user:' . $this->requesterUser->name);
         Log::info('Job: ' . class_basename($this) . ' / 1. path:' . $this->relativeFilePath);
         $errors = [];
-        $fullPath = Storage::disk('public')->path($this->relativeFilePath);
-        $fullPath = str_ireplace('/private/', '/public/', $fullPath);
-        Log::info('Job: ' . class_basename($this) . ' / 2. search: ' . $fullPath);
+        $disk = Storage::disk('public');
 
         // 1. Verifica esistenza file
-        if (! Storage::disk('public')->path($this->relativeFilePath)) {
+        if (! $disk->exists($this->relativeFilePath)) {
             $this->writeReportLog(["File non trovato: {$this->relativeFilePath}"]);
             return;
         }
@@ -66,7 +64,8 @@ class ContestAndRelated1stRestoreJob implements ShouldQueue
 
         // 2. Parsing del file YAML/Testo
         try {
-            $parsedData = Yaml::parseFile($fullPath);
+            $content = $disk->get($this->relativeFilePath);
+            $parsedData = Yaml::parse($content);
         } catch (Throwable $e) {
             Log::info('Job: ' . class_basename($this) . ' / 3. parsed with errors');
             $this->writeReportLog(["Errore durante il parsing del file: " . $e->getMessage()]);

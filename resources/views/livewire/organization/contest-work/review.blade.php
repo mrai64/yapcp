@@ -18,6 +18,7 @@ use App\Models\Organization;
 use App\Models\UserWork;
 use App\Models\UserWorkValidation;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Volt\Component;
 
 new class extends Component {
@@ -118,10 +119,10 @@ new class extends Component {
                 <div class="fyk">
                     <div class="block small w-full px-6">
                     <!-- image -->
-                    <a href="{{ asset('storage/photos').'/'.$userWork->file_path }}" 
+                    <a href="{{ Storage::disk('public')->url('photos/' . $userWork->file_path) }}" 
                         target="_blank" class="w-full h-100" 
                         title='{{ __("Click to view single image") }}'>
-                        <img src="{{ asset('storage/photos').'/'. ContestWork::renameMiniature($userWork->file_path ?? '') }}" 
+                        <img src="{{ Storage::disk('public')->url('photos/' . ContestWork::renameMiniature($userWork->file_path ?? '')) }}"
                             title="click to view full size" 
                             class="block w-48 me-3" 
                             loading="lazy"

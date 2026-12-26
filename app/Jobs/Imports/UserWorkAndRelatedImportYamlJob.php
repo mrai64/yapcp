@@ -167,17 +167,17 @@ class UserWorkAndRelatedImportYamlJob implements ShouldQueue
         Log::info('Job: ' . $jobName . ' / 1. started ');
 
         $errors = [];
-        if (!Storage::disk('public')->exists($this->yamlPath)) {
+        $disk = Storage::disk('public');
+        if (! $disk->exists($this->yamlPath)) {
             Log::error('Job: ' . $jobName . ' / 1. yaml file not found: ' . $this->yamlPath);
             $this->writeReportLog(["File YAML not found: {$this->yamlPath}"]);
             return;
         }
-        $fullPath = Storage::disk('public')->path($this->yamlPath);
-
         Log::info('Job: ' . $jobName . ' / 1. yaml file found');
 
         try {
-            $parsedData = Yaml::parseFile($fullPath);
+            $content = $disk->get($this->yamlPath);
+            $parsedData = Yaml::parse($content);
         } catch (Throwable $e) {
             Log::info('Job: ' . $jobName . ' / 1. yaml parsed errors');
             $errors[] = 'Errors from yaml parser: ' . $e->getMessage();
@@ -374,11 +374,11 @@ class UserWorkAndRelatedImportYamlJob implements ShouldQueue
                     // .2 verificare se esiste /country_id/cognome/nome_uuid
                     // .3 verificare se esiste /ITA/cognome/nome_uuid
                     if (
-                        !Storage::disk('public')->exists($newPath)
-                            && Storage::disk('public')->exists($itaPath)
+                        !$disk->exists($newPath) &&
+                        $disk->exists($itaPath)
                     ) {
                         // .4 spostare /ITA/cognome/nome_uuid in /country_id/cognome/nome_uuid
-                        Storage::disk('public')->move($itaPath, $newPath);
+                        $disk->move($itaPath, $newPath);
                     }
                 }
             }
@@ -487,28 +487,27 @@ class UserWorkAndRelatedImportYamlJob implements ShouldQueue
 
                         $relativeFilePath = $photoBoxDir . '/' . $filename;
 
-                        Storage::disk('public')->put('photos/' . $relativeFilePath, $fileContent);
+                        $disk->put('photos/' . $relativeFilePath, $fileContent);
                         Log::info('Job: ' . $jobName . ' / 7. user_works loop / ' . $index . ' stored as: ' . $relativeFilePath);
 
-                        $tempPath = Storage::disk('public')->path('photos/' . $relativeFilePath);
-                        $imgInfo = @getimagesize($tempPath);
+                        $imgInfo = @getimagesizefromstring($fileContent);
 
                         if ($imgInfo) {
                             $userData['width'] = $imgInfo[0];
                             $userData['height'] = $imgInfo[1];
-                            $userData['file_size'] = filesize($tempPath);
+                            $userData['file_size'] = strlen($fileContent);
                             $userData['file_format'] = $extension;
                             $userData['long_size'] = max($imgInfo[0], $imgInfo[1]);
                             $userData['short_size'] = min($imgInfo[0], $imgInfo[1]);
                             $userData['is_landscape'] = $imgInfo[0] >= $imgInfo[1];
 
                             $imgManager = new ImageManager(new Driver());
-                            $miniature = $imgManager->read($tempPath);
+                            $miniature = $imgManager->read($fileContent);
                             $miniature->scaleDown(width: 300, height: 300);
                             $jpegMiniature = $miniature->encode(new JpegEncoder(quality: 80));
 
                             $miniatureStorePath = 'photos/' . $photoBoxDir . '/300_' . $filename;
-                            Storage::disk('public')->put($miniatureStorePath, (string)$jpegMiniature);
+                            $disk->put($miniatureStorePath, (string)$jpegMiniature);
                             Log::info('Job: ' . $jobName . ' / 7. user_works loop / ' . $index . ' miniature');
                         }
 

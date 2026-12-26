@@ -11,6 +11,7 @@ use App\Models\UserWork;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Volt\Component;
 use Livewire\WithPagination;
+use Illuminate\Support\Facades\Storage;
 
 new class extends Component {
     use WithPagination;
@@ -84,14 +85,14 @@ new class extends Component {
                     @foreach ($userWorks as $work)
                         @php
                             // URL dell'immagine o placeholder
-                            $imageUrl = $work->file_path ? $work->miniature() : asset('images/placeholder.webp');
+                            $imageUrl = $work->file_path ? $work->miniature() : Storage::disk('public')->url('images/placeholder.jpg');
                         @endphp
 
                         <div class="bg-gray-50 border border-gray-200 rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
                             <!-- Miniature Container -->
                             <div class="relative aspect-square bg-gray-100 overflow-hidden">
                                 <img
-                                    src="{{ asset('storage/photos') . '/' . $imageUrl }}"
+                                    src="{{ Storage::disk('public')->url('photos/' . $imageUrl) }}"
                                     alt="{{ $work->title_en }}"
                                     class="w-full h-full max-w-300 max-h-300 object-cover transition-transform duration-300 hover:scale-105"
                                     loading="lazy"

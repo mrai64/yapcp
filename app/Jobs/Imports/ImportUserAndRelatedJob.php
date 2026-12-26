@@ -55,7 +55,8 @@ class ImportUserAndRelatedJob implements ShouldQueue
         Log::info('Requested job: ' . class_basename($this) . ' / 2. search: ' . $fullPath);
 
         // 1. Verifica esistenza file
-        if (! Storage::disk('public')->path($this->relativeFilePath)) {
+        $disk = Storage::disk('public'); // shortcut for svil + prod disk
+        if (! $disk->exists($this->relativeFilePath)) {
             $this->writeReportLog(["File non trovato: {$this->relativeFilePath}"]);
             return;
         }
@@ -63,7 +64,8 @@ class ImportUserAndRelatedJob implements ShouldQueue
 
         // 2. Parsing del file YAML/Testo
         try {
-            $parsedData = Yaml::parseFile($fullPath);
+            $content = $disk->get($this->relativeFilePath);
+            $parsedData = Yaml::parse($content);
         } catch (Throwable $e) {
             Log::info('Requested job: ' . class_basename($this) . ' / 3. parsed with errors');
             $this->writeReportLog(["Errore durante il parsing del file: " . $e->getMessage()]);

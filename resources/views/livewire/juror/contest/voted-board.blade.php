@@ -11,6 +11,7 @@ use App\Models\Contest;
 use App\Models\ContestSection;
 use App\Models\ContestVote;
 use App\Models\Organization;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Volt\Component;
 use Livewire\WithPagination;
 
@@ -98,7 +99,7 @@ new class extends Component {
                     <div class="flex flex-col items-center">
                         <!-- Riquadro immagine fisso a 300px -->
                         <div style="width:300px !important;height:300px !important;background-color:#f0f0f0;border:10px solid #ccc;display:flex;justify-content: center;align-items: center;box-shadow: 0 0 10px rgba(0,0,0,0.2);">
-                            <img src="{{ asset('storage/contests') . '/' . $contestVote->contestWork->contest_id . '/' . $contestVote->contestWork->section_id . '/' . $contestVote->contestWork->id . '.' . $contestVote->contestWork->userWork->file_format }}" 
+                            <img src="{{ Storage::disk('public')->url('contests/' . $contestVote->contestWork->contest_id . '/' . $contestVote->contestWork->section_id . '/' . $contestVote->contestWork->id . '.' . $contestVote->contestWork->userWork->file_format) }}" 
                             _loading="lazy"
                             style="max-width:80%;max-height:80%;object-fit:contain;border-radius:.5rem;" 
                             />

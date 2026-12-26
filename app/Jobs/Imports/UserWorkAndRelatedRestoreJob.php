@@ -54,28 +54,21 @@ class UserWorkAndRelatedRestoreJob implements ShouldQueue
         Log::info('Job: ' . class_basename($this) . ' / 1. user:' . $this->requesterUser->name);
         Log::info('Job: ' . class_basename($this) . ' / 1. path:' . $this->yamlPath);
         $errors = [];
-        $fullPath = Storage::disk('public')->path($this->yamlPath);
-        $fullPath = str_ireplace('/private/', '/public/', $fullPath); // check if removable, now?
-        Log::info('Job: ' . class_basename($this) . ' / 2. search: ' . $fullPath);
+
+        $disk = Storage::disk('public');
 
         // 1. Found / not found that's the issue
-        if (! Storage::disk('public')->path($this->yamlPath)) {
+        if (! $disk->exists($this->yamlPath)) {
             Log::error('Job: ' . class_basename($this) . ' / 2. file not found');
             $this->writeReportLog(["File not found: {$this->yamlPath}"]);
             return;
         }
         Log::info('Job: ' . class_basename($this) . ' / 2. file found');
 
-        if (!file_exists($this->yamlPath)) {
-            Log::error('Job: ' . class_basename($this) . ' / 2. file not found', [
-                'path' => $this->yamlPath
-            ]);
-            throw new \InvalidArgumentException("File YAML not found: {$this->yamlPath}");
-        }
-
         // 2. Parsing YAML input
         try {
-            $parsedYaml = Yaml::parseFile($fullPath); // was: ($this->yamlPath);
+            $content = $disk->get($this->yamlPath);
+            $parsedYaml = Yaml::parse($content); // was: ($this->yamlPath);
             $data = $parsedYaml['data'] ?? [];
         } catch (Throwable $e) {
             Log::error('Job: ' . class_basename($this) . ' / 3. file not parsed', [

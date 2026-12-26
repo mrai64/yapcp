@@ -11,6 +11,7 @@
 use App\Models\UserContact;
 use App\Models\UserWork;
 use Livewire\Volt\Component;
+use Illuminate\Support\Facades\Storage;
 
 new class extends Component {
     public UserWork    $userWork;
@@ -82,7 +83,7 @@ new class extends Component {
                 <div class="flex flex-col items-center justify-center w-full my-4">
                     <div class="flex items-center justify-center p-2 bg-gray-50 border border-gray-200 rounded-lg shadow-sm">
                         <img
-                            src="{{ asset('storage/photos') . '/' . $imageUrl }}"
+                            src="{{ Storage::disk('public')->url('photos/' . $imageUrl) }}"
                             alt="{{ $userWork->title_en }}"
                             class="max-w-[50vw] max-h-[50vh] w-auto h-auto object-contain rounded"
                             loading="lazy"

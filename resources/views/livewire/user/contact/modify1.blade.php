@@ -168,7 +168,7 @@ new class extends Component {
                         <img src="{{ $passportPhotoImage->temporaryUrl() }}" style="float: left;" class="block w-48 me-3" />
                         <br style="clear:both;" />
                         @else
-                        <img src="{{ asset('storage/photos') . '/' . $passportPhoto }}" 
+                        <img src="{{ Storage::disk('public')->url('photos/' . $passportPhoto) }}"
                             alt="" style="float: left;" class="block w-48 me-3" />
                         <br style="clear:both;" />
                         @endif
