@@ -12,6 +12,7 @@ use App\Models\ContestAward;
 use App\Models\ContestWork;
 use App\Models\Organization;
 use App\Models\UserContact;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Volt\Component;
 use Livewire\WithPagination;
 
@@ -142,7 +143,7 @@ new class extends Component {
                     </form>
                 </td>
                 <td valign="top" class="px-2">
-                    <img src="{{ asset('storage/contests') .'/'. $contestWork->contest->id .'/'. $contestWork->contestSection->id .'/'. $contestWork->id .'.'. $contestWork->userWork->file_format }}"
+                    <img src="{{ Storage::disk('public')->url('contests/' . $contestWork->contest->id .'/'. $contestWork->contestSection->id .'/'. $contestWork->id .'.'. $contestWork->userWork->file_format) }}"
                         class="max-h-[150] max-w-[150] object-contain rounded-lg shadow-md"
                         @contextmenu.prevent
                         alt="All rights reserved"

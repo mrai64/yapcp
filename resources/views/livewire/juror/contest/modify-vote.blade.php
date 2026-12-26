@@ -8,6 +8,7 @@
 
 use App\Models\ContestVote;
 use App\Models\ContestWork;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Livewire\Volt\Component;
 
@@ -69,7 +70,7 @@ new class extends Component {
 <div>
     <!-- page empty -->
     <div class="flex justify-center items-center my-4 min-h-0" style="height: 75vh;">
-        <img src="{{ asset('storage/contests') .'/'. $contestWork->contest_id .'/'. $contestWork->section_id .'/'. $contestWork->id .'.'. $contestWork->userWork->file_format }}"
+        <img src="{{ Storage::disk('public')->url('contests/' . $contestWork->contest_id .'/'. $contestWork->section_id .'/'. $contestWork->id .'.'. $contestWork->userWork->file_format) }}"
             class="h-full max-w-full object-contain rounded-lg shadow-md"
             @contextmenu.prevent
             alt="All rights reserved"

@@ -10,6 +10,7 @@ use App\Models\Contest;
 use App\Models\ContestAward;
 use App\Models\ContestSection;
 use App\Models\Organization;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Volt\Component;
 
 new class extends Component {
@@ -99,7 +100,7 @@ new class extends Component {
                             </td>
                             <td valign="top" class="px-4">
                                 @if ($contestAward->winner_work_id)
-                                <img src="{{ asset('storage/contests') .'/'. $contestAward->contest_id .'/'. $contestAward->section_id .'/'. $contestAward->winner_work_id .'.'. $contestAward->contestWork->userWork->file_format }}"
+                                <img src="{{ Storage::disk('public')->url('contests/' . $contestAward->contest_id .'/'. $contestAward->section_id .'/'. $contestAward->winner_work_id .'.'. $contestAward->contestWork->userWork->file_format) }}"
                                     class="max-h-[150] max-w-[150] object-contain rounded-lg shadow-md"
                                     @contextmenu.prevent
                                     alt="All rights reserved"
@@ -155,7 +156,7 @@ new class extends Component {
                                     {{ $contestAward->contestWork->userContact->country->id}}
                                     |
                                     {{ $contestAward->contestWork->userContact->city}}
-                                    <img src="{{ asset('storage/contests') .'/'. $contestAward->contest_id .'/'. $contestAward->contestWork->section_id .'/'. $contestAward->winner_work_id .'.'. $contestAward->contestWork->userWork->file_format }}"
+                                    <img src="{{ Storage::disk('public')->url('contests/' . $contestAward->contest_id .'/'. $contestAward->contestWork->section_id .'/'. $contestAward->winner_work_id .'.'. $contestAward->contestWork->userWork->file_format }}"
                                         class="max-h-[150] max-w-[150] object-contain rounded-lg shadow-md"
                                         @contextmenu.prevent
                                         alt="All rights reserved"
