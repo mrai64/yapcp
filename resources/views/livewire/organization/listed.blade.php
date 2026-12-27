@@ -54,18 +54,20 @@ new class extends Component {
 <div>
     <x-slot name="header">
         <h2 class="fyk text-2xl font-medium text-gray-900">
-            {{ __("Organizations") }}
+            {{ __("Organisations") }}
         </h2>
         <p class="small">
-            {{ __("Ordered by country_id, then organization name") }}
+            {{ __("Ordered by country, then Organisation name") }}<br />
+            {{ __("Photography clubs, associations, groups, and anyone who organises or may organise competitions are all covered by the term ‘Organisation’") }}<br />
         </p>
         <hr class="mb-4 mt-4" />
         <x-yapcp.header-link 
             txt="Back to User dashboard" 
             url="{{ route('user.dashboard') }}" />
         <x-yapcp.header-link 
-            txt="Add a new Organization" 
+            txt="Add a new Organisation" 
             url="{{ route('organization.add') }}" />
+            <!-- {{ __("Add a new Organisation")}} -->
     </x-slot>
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
