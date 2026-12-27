@@ -54,7 +54,7 @@ new class extends Component {
 <div>
     <x-slot name="header">
         <h2 class="fyk text-2xl font-medium text-gray-900">
-            {{ __("Organisations") }}
+            {{ __("Organisations Board") }}
         </h2>
         <p class="small">
             {{ __("Ordered by country, then Organisation name") }}<br />
