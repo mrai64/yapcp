@@ -3,6 +3,8 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="tdm-reservation" content="1">
+        <meta name="robots" content="noarchive">
 
         <title>{{ config('app.name') ?? 'Page Title' }}</title>
 <!-- add -->

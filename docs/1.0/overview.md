@@ -60,6 +60,14 @@ when i put "in production" the base address change. Most of them are totally or 
 
 ---
 
+## About &copy;, mine and others
+
+The entire website, all the graphics elements, and the features it contains, have been created by one or more authors and are therefore subject to copyright law. All works temporarily hosted on the platform, whether or not they are entered into competitions, are also subject to copyright, and the copyright belongs to their respective authors.
+
+All rights reserved. Reproduction, in whole or in part, by any means is prohibited. The use of the content of this website for the training of artificial intelligence models, data mining and text mining is expressly prohibited, in accordance with Article 4 of EU Directive 2019/790.
+
+---
+
 ## Welcome aboard
 
 The welcome page when reach platform first time.
