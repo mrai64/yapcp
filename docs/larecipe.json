@@ -32,7 +32,7 @@
                 "href": "/login"
             },
             {
-                "label": "Refister",
+                "label": "Register",
                 "href": "/register"
             }
         ],
