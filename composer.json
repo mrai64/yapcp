@@ -69,9 +69,7 @@
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
             "@php artisan package:discover --ansi",
             "@php artisan config:clear",
-            "@php artisan clear-compiled",
-            "@php artisan translatable:export en --quiet",
-            "@php artisan translatable:export it --quiet"
+            "@php artisan clear-compiled"
         ],
         "post-update-cmd": [
             "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
@@ -106,7 +104,7 @@
     "authors": [
         {
             "name": "Massimo Rainato",
-            "email": "massimo.rainato@gmail.com",
+            "email": "rainato.massimo@gmail.com",
             "role": "Developer (1st)"
         }
     ],
@@ -123,7 +121,10 @@
         },
         "policy": {
             "advisories": {
-                "ignore-id": ["PKSA-4hy6-m98j-dz9f", "PKSA-8qx3-n5y5-vvnd"]
+                "ignore-id": [
+                    "PKSA-4hy6-m98j-dz9f",
+                    "PKSA-8qx3-n5y5-vvnd"
+                ]
             }
         }
     },
