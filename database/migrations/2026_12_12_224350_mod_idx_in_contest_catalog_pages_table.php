@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('contest_catalog_pages', function (Blueprint $table) {
-            $table->dropUnique('sequence_idx');
+            $table->dropUnique('unique_idx');
             $table->unique(['contest_id', 'page'], 'sequence_idx');
         });
     }
@@ -24,7 +24,7 @@ return new class extends Migration
     {
         Schema::table('contest_catalog_pages', function (Blueprint $table) {
             $table->dropUnique('sequence_idx');
-            $table->unique(['contest_id', 'page', 'id'], 'sequence_idx');
+            $table->unique(['contest_id', 'page'], 'unique_idx');
         });
     }
 };

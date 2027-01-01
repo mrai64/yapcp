@@ -18,7 +18,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('contest_catalog_pages', function (Blueprint $table) {
-            $table->dropForeign('contest_catalog_pages_layout_type_foreign');
+            $table->dropForeign('layoutTypeFk');
         });
 
         Schema::table('contest_catalog_pages_layout_sets', function (Blueprint $table) {
@@ -35,7 +35,7 @@ return new class extends Migration
                 ->comment('fk: contest_catalog_pages_layout_sets.layout_type')
                 ->change();
 
-            $table->foreign(['layout_type'])
+            $table->foreign(['layout_type'], 'layoutTypeFk')
                 ->references(['layout_type'])
                 ->on('contest_catalog_pages_layout_sets')
                 ->onUpdate('restrict')
@@ -49,7 +49,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('contest_catalog_pages', function (Blueprint $table) {
-            $table->dropForeign('contest_catalog_pages_layout_type_foreign');
+            $table->dropForeign('layoutTypeFk');
         });
 
         Schema::table('contest_catalog_pages_layout_sets', function (Blueprint $table) {
@@ -66,7 +66,7 @@ return new class extends Migration
                 ->comment('fk: contest_catalog_pages_layout_sets.layout_type')
                 ->change();
 
-            $table->foreign(['layout_type'])
+            $table->foreign(['layout_type'], 'layoutTypeFk')
                 ->references(['layout_type'])
                 ->on('contest_catalog_pages_layout_sets')
                 ->onUpdate('restrict')

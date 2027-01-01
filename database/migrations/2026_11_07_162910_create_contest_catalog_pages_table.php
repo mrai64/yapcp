@@ -20,7 +20,7 @@ return new class () extends Migration {
             // Controllo sequenza stile PowerPoint
             $table->unsignedInteger('page')->default(0);
             //
-            $table->char('layout_type', 24)
+            $table->char('layout_type', 16)
                 ->charset('ascii')->collation('ascii_general_ci')
                 ->index('layout_idx')
                 ->comment('fk: contest_catalog_pages_layout_sets.layout_type');
